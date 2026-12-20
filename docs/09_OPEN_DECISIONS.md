@@ -5,7 +5,8 @@ Defaults in brackets.
 1. **App name.** [Runway — working name] Other ideas: TermWise, Co-op Compass.
 2. **Preset sequences to ship first.** [Waterloo, Laurier, SFU, UVic, Carleton, TMU common programs;
    Vipul confirms his own double-degree sequence.]
-3. **Default living costs by city** beyond rent (food, transit, phone). [Ask Vipul for a sensible student default.]
+3. **Default living costs** beyond rent (food, transit, phone). DECIDED 2026-12-20: $800/month everywhere
+   (groceries ~$400, phone ~$50, transit ~$100, personal ~$250), labelled as an estimate and editable.
 4. **Role categories list** and their mapping to occupation codes for Job Bank. [Draft ~15 student-friendly
    categories (e.g., Software, Data/Analytics, Finance/Banking, Accounting, Marketing, Engineering, Research,
    Operations, Government/Policy) and show Vipul.]
