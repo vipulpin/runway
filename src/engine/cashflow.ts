@@ -87,12 +87,20 @@ function previousStudyTerm(terms: readonly Term[], index: number): StudyTerm | u
   return undefined;
 }
 
-function studyItems(term: StudyTerm, plan: Plan): Map<YearMonth, LineItem[]> {
+/** When a study term's tuition is charged: all in the first month, or spread across the term. */
+export function tuitionSchedule(term: StudyTerm): { month: YearMonth; amount: Cents }[] {
   const months = monthRange(term.startMonth, term.lengthMonths);
-  const tuition =
+  const amounts =
     term.tuitionTiming === "spread"
       ? splitEvenly(term.tuition, months.length)
       : months.map((_, i) => (i === 0 ? term.tuition : 0));
+  return months.map((month, i) => ({ month, amount: amounts[i] ?? 0 }));
+}
+
+function studyItems(term: StudyTerm, plan: Plan): Map<YearMonth, LineItem[]> {
+  const schedule = tuitionSchedule(term);
+  const months = schedule.map((s) => s.month);
+  const tuition = schedule.map((s) => s.amount);
   const living = term.monthlyLiving ?? plan.defaults.monthlyLiving;
   const out = new Map<YearMonth, LineItem[]>();
   months.forEach((month, i) => {

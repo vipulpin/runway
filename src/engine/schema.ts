@@ -119,6 +119,15 @@ export const planSchema = z
     homeProvince: z.enum(PROVINCES),
     /** Term label names by start month, e.g. { 1: "Winter", 5: "Spring", 9: "Fall" }. */
     seasonNames: z.record(z.string(), z.string().max(20)).optional(),
+    /**
+     * Province of residence on December 31 for specific years, when it differs from homeProvince.
+     * Keys are years ("2027"). A work term elsewhere doesn't change this unless the student moved.
+     */
+    residenceByYear: z.record(z.string().regex(/^\d{4}$/), z.enum(PROVINCES)).default({}),
+    /** Unused tuition amounts carried in from returns filed before the plan starts. */
+    tuitionCarryForward: z
+      .object({ federal: cents.default(0), provincial: cents.default(0) })
+      .default({ federal: 0, provincial: 0 }),
     /** Month (1–12) of the following year when a tax refund or balance owing lands. */
     refundMonth: z.int().min(1).max(12).default(5),
     terms: z.array(termSchema).min(1).max(40),
