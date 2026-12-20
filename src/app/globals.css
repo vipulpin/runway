@@ -1,1 +1,111 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark mode follows a `.dark` class on <html>, set by next-themes (system, light or dark). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens (docs/04_DESIGN_SYSTEM.md). Contrast checked 2026-12-20, WCAG 2.2 AA:
+ * every text colour is at least 4.5:1 on bg and surface in both themes (lowest: light warning on bg, 4.87:1).
+ * `border-strong` is for input/control outlines and is at least 3:1 (WCAG 1.4.11).
+ * `brand-ink` is text placed ON a brand background: white in light mode (6.95:1), near-black in dark (7.4:1).
+ */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --ink: #0f1115;
+  --muted: #5b6472;
+  --brand: #2449d8;
+  --brand-ink: #ffffff;
+  --positive: #0f7b4d;
+  --warning: #a35a00;
+  --negative: #b42318;
+  --border: #e4e4e0;
+  --border-strong: #80878f;
+  --shadow-card: 0 1px 2px rgb(15 17 21 / 0.04), 0 4px 16px rgb(15 17 21 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --ink: #eceef1;
+  --muted: #9aa4b2;
+  --brand: #7c9bff;
+  --brand-ink: #0b0d10;
+  --positive: #4cc38a;
+  --warning: #f0a84a;
+  --negative: #ff7a70;
+  --border: #262a31;
+  --border-strong: #6b7480;
+  /* Dark mode uses borders instead of shadows. */
+  --shadow-card: none;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-positive: var(--positive);
+  --color-warning: var(--warning);
+  --color-negative: var(--negative);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Type scale 12/14/16/20/24/32/56. Tailwind's xs/sm/base/xl/2xl already match; 3xl and hero don't. */
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.2;
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1.05;
+
+  --radius-card: 14px;
+  --radius-input: 10px;
+  --shadow-card: var(--shadow-card);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  /* One visible, high-contrast focus ring for every interactive element (2 px, docs/05). */
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Reduced motion: honour the OS setting, and the in-app "Reduce motion" setting
+ * (which sets data-motion="reduce" on <html>). Changes become instant.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] ::before,
+html[data-motion="reduce"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
