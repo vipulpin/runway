@@ -1,0 +1,19 @@
+[project]
+name = "runway-data-pipeline"
+version = "0.0.0"
+description = "Downloads and cleans public data for Runway, loads DuckDB, exports app JSON"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# Let tests import manifest.py, warehouse.py, build_all.py and sources/ directly.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, modern syntax, common bug patterns
+select = ["E", "F", "I", "UP", "B"]
