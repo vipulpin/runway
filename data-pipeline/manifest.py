@@ -84,7 +84,7 @@ def load_manifest(path: Path) -> list[ManifestEntry]:
 def save_manifest(path: Path, entries: list[ManifestEntry]) -> None:
     """Write entries sorted by file, so diffs stay small and readable."""
     rows = [asdict(e) for e in sorted(entries, key=lambda e: e.file)]
-    path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def sha256_file(path: Path) -> str:

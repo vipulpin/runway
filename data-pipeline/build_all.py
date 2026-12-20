@@ -144,7 +144,7 @@ def export_marts(
             f'  "rows": [\n{body}\n  ]\n'
             "}\n"
         )
-        (export_dir / f"{file_name}.json").write_text(text, encoding="utf-8")
+        (export_dir / f"{file_name}.json").write_text(text, encoding="utf-8", newline="\n")
         written.append(f"{file_name}.json ({len(rows)})")
     return written
 
