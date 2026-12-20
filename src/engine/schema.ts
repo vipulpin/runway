@@ -86,6 +86,8 @@ export const studyTermSchema = z.object({
   city: text.optional(),
   province: z.enum(PROVINCES).optional(),
   tuition: cents.default(0),
+  /** "typed" = the student's own number; "statcan" = an average from Statistics Canada (estimate). */
+  tuitionSource: z.enum(["typed", "statcan"]).default("typed"),
   /** "first-month": all tuition and fees due in the first month; "spread": split across the term. */
   tuitionTiming: z.enum(["first-month", "spread"]).default("first-month"),
   monthlyRent: cents,
