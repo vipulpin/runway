@@ -42,7 +42,7 @@ const work = (
 
 const plan = (input: Partial<PlanInput>) => parsePlan(basePlan(input));
 
-// The five hand-worked cases from docs/02_ENGINE_SPEC.md; numbers in docs/tax-test-cases.md.
+// The five hand-worked cases from docs/02_FINANCE_RULES.md; numbers in docs/tax-test-cases.md.
 describe("planTax: hand-worked cases", () => {
   it("1. Ontario, one 4-month term, $18,000 gross, $6,500 tuition: all income tax comes back", () => {
     const p = plan({
