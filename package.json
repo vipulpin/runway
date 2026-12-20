@@ -7,7 +7,7 @@
   "author": "Vipul Pinumalla",
   "type": "module",
   "engines": {
-    "node": ">=26"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "next dev",
@@ -25,6 +25,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run test:py"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",

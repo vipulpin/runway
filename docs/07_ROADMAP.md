@@ -14,5 +14,5 @@ Each phase ends with tests passing, axe clean, a short demo note in the PR, and 
 | 7. More features | Offer comparer, student-aid warnings, savings split, scenarios compare | Each tested and axe clean |
 | 8. Motion and polish | All motion from the design doc, empty/loading/error states, command palette, reduced-motion pass | Manual screen reader + reduced-motion pass logged |
 | 9. Analysis notebook | Co-op pay across schools vs Job Bank vs rent by city; charts and written findings | Notebook runs top to bottom from the DuckDB file |
-| 10. Launch | Privacy page, README with GIF + "how the AI is kept honest", Vercel deploy, Lighthouse ≥ 95 accessibility and performance, 5-person usability test | Public link in README; usability log written |
+| 10. Launch | Privacy page, README with GIF + "how the AI is kept honest", Vercel deploy (connected since Phase 0, so every push to `main` already goes live), Lighthouse ≥ 95 accessibility and performance, 5-person usability test | Public link in README; usability log written |
 | 11. Later | Optional sign-in sync (Supabase), Quebec tax, more provinces' aid rules, more school pay data | — |

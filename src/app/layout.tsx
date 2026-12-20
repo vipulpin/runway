@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
@@ -9,6 +11,10 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 // Mono with tabular figures is used for every money amount, so digits line up in tables.
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+// Anonymous, cookieless traffic stats (docs/09 decision #9). Vercel sets VERCEL=1 when it builds
+// the site, so nothing loads locally or in CI, where the analytics endpoints don't exist.
+const onVercel = process.env.VERCEL === "1";
 
 export const metadata: Metadata = {
   title: { default: "Runway: see if your money lasts through co-op", template: "%s · Runway" },
@@ -37,6 +43,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </main>
           <SiteFooter />
         </Providers>
+        {onVercel ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
       </body>
     </html>
   );

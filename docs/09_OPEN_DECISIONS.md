@@ -13,5 +13,7 @@ Defaults in brackets.
 6. **Tax years at launch.** [Current and next year.]
 7. **Refund timing default.** [May of the following year.]
 8. **Sign-in later?** [Supabase in Phase 11; local-only before that.]
-9. **Analytics.** [None in v1.]
+9. **Analytics.** DECIDED 2026-12-20: basic anonymous traffic only, with Vercel Web Analytics + Speed Insights
+   (page views, referrers, country, device, page speed; no cookies, no user IDs, nothing from plans).
+   Funnels and identified users were considered and declined for now.
 10. **Licence.** [MIT for code; data keeps its own terms, listed in raw/manifest.json.]
