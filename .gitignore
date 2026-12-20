@@ -38,3 +38,5 @@ data-pipeline/raw/*
 .DS_Store
 Thumbs.db
 *.log
+# school pay figures need each school's permission before they can be published (docs/08)
+src/data/school_pay.json

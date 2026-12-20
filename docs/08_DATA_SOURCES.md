@@ -3,6 +3,12 @@
 Check each site's terms of use before downloading or redistributing. Prefer official downloads over scraping.
 
 ## Co-op pay by school (published by the schools)
+**Status (checked 2026-12-20):** Waterloo's terms (https://uwaterloo.ca/copyright) allow linking for
+non-commercial use, but say any other use of the information needs the maintainer's permission.
+Laurier has no published terms page. Until a school gives written permission, its pay table loads
+into the local warehouse (for the notebook) but is not exported into the app (`redistributable =
+False` in `data-pipeline/sources/schools.py`). The app falls back to Job Bank wages.
+
 - Waterloo, by program and work term: https://uwaterloo.ca/co-operative-education/about-co-op/co-op-earnings
 - Waterloo, multi-year average earnings by faculty: https://uwaterloo.ca/performance-indicators/co-operative-education-0/average-earnings
 - Laurier, weekly salary by program, industry and work term: https://wlu.ca/information-for/community-members/employers/co-op/salary-data.html

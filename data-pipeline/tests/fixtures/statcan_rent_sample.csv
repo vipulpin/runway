@@ -1,0 +1,8 @@
+﻿"REF_DATE","GEO","DGUID","Rental unit type","Estimates","UOM","UOM_ID","SCALAR_FACTOR","SCALAR_ID","VECTOR","COORDINATE","VALUE","STATUS","SYMBOL","TERMINATED","DECIMALS"
+"2026-04","All census metropolitan areas","","Room","Average asking rent","Dollars","81","units","0","v1","1","900","","","","0"
+"2026-04","Kitchener - Cambridge - Waterloo, Census metropolitan area (CMA)","2021S0503541","Room","Average asking rent","Dollars","81","units","0","v2","1","770","","","","0"
+"2026-07","Kitchener - Cambridge - Waterloo, Census metropolitan area (CMA)","2021S0503541","Room","Average asking rent","Dollars","81","units","0","v2","1","790","","","","0"
+"2026-07","Kitchener - Cambridge - Waterloo, Census metropolitan area (CMA)","2021S0503541","Room","Average paid rent","Dollars","81","units","0","v3","1","650","","","","0"
+"2026-07","Vancouver, Census metropolitan area (CMA)","2021S0503933","Room","Average asking rent","Dollars","81","units","0","v4","1","1020","E","","","0"
+"2026-07","Ottawa - Gatineau (Quebec part), Census metropolitan area (CMA)","2021S050524505","Room","Average asking rent","Dollars","81","units","0","v5","1","700","","","","0"
+"2026-07","Halifax, Census metropolitan area (CMA)","2021S0503205","Room","Average asking rent","Dollars","81","units","0","v6","1","","F","","","0"

@@ -1,0 +1,36 @@
+role_category,label,noc
+software,Software development,21232
+software,Software development,21231
+software,Software development,21234
+data,Data and analytics,21211
+data,Data and analytics,21223
+it,IT and tech support,22220
+it,IT and tech support,22221
+it,IT and tech support,21222
+business-analysis,Business analysis and consulting,21221
+business-analysis,Business analysis and consulting,11201
+finance,Finance,11101
+finance,Finance,11102
+accounting,Accounting,11100
+accounting,Accounting,12200
+marketing,Marketing and communications,11202
+hr,Human resources,11200
+admin,Administration and operations,13100
+admin,Administration and operations,13110
+admin,Administration and operations,14100
+engineering-civil,Civil engineering,21300
+engineering-mechanical,Mechanical engineering,21301
+engineering-electrical,Electrical and computer engineering,21310
+engineering-electrical,Electrical and computer engineering,21311
+engineering-electrical,Electrical and computer engineering,22310
+engineering-chemical,Chemical engineering,21320
+engineering-industrial,Industrial and manufacturing engineering,21321
+science-lab,Lab and science research,21101
+science-lab,Lab and science research,21110
+science-lab,Lab and science research,22110
+policy-research,Policy and research,41400
+policy-research,Policy and research,41401
+policy-research,Policy and research,41402
+design,Design and UX,52120
+design,Design and UX,21233
+math-actuarial,Math and actuarial,21210

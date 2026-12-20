@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date
 
 import pytest
@@ -14,7 +15,9 @@ def test_dry_run_succeeds_and_writes_nothing(tmp_path, capsys):
     assert not db.exists()
     out = capsys.readouterr().out
     assert "fetch    skipped" in out
-    assert "checks   1/1 passed" in out
+    passed = re.search(r"checks   (\d+)/(\d+) passed", out)
+    assert passed and passed.group(1) == passed.group(2)
+    assert "export   skipped" in out
 
 
 def test_failing_check_exits_1(tmp_path, capsys):

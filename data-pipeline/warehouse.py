@@ -12,6 +12,7 @@ dbt tests).
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -63,8 +64,16 @@ def transform_files(sql_dir: Path) -> list[Path]:
     return [files[n] for n in sorted(files)]
 
 
-def run_transforms(con: duckdb.DuckDBPyConnection, sql_dir: Path) -> list[str]:
-    """Run every transform in order. Returns the file names that ran."""
+def run_transforms(
+    con: duckdb.DuckDBPyConnection,
+    sql_dir: Path,
+    after: Callable[[str], None] | None = None,
+) -> list[str]:
+    """Run every transform in order. Returns the file names that ran.
+
+    `after(name)` runs after each file; build_all.py uses it to load data into the staging tables
+    once 01_staging.sql has created them.
+    """
     ran = []
     for path in transform_files(sql_dir):
         try:
@@ -72,6 +81,8 @@ def run_transforms(con: duckdb.DuckDBPyConnection, sql_dir: Path) -> list[str]:
         except duckdb.Error as err:
             raise WarehouseError(f"{path.name} failed: {err}") from err
         ran.append(path.name)
+        if after is not None:
+            after(path.name)
     return ran
 
 
