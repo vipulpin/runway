@@ -3,6 +3,7 @@
 import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import { useEffect } from "react";
+import { usePlanStore } from "@/store/plan";
 import { usePreferences } from "@/store/preferences";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -18,7 +19,9 @@ function MotionPreference({ children }: { children: React.ReactNode }) {
   const motion = usePreferences((s) => s.motion);
 
   useEffect(() => {
+    // Read saved preferences and the saved plan after the first render (server HTML has neither).
     void usePreferences.persist.rehydrate();
+    void usePlanStore.persist.rehydrate();
   }, []);
 
   useEffect(() => {
