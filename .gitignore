@@ -1,4 +1,40 @@
+# dependencies
 node_modules/
-.env*.local
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# secrets: never commit real env files
 .env
+.env*.local
 !.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# data pipeline: downloaded files and the warehouse are rebuilt by build_all.py
+data-pipeline/warehouse.duckdb
+data-pipeline/warehouse.duckdb.wal
+data-pipeline/raw/*
+!data-pipeline/raw/manifest.json
+!data-pipeline/raw/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,10 @@
+.next/
+coverage/
+playwright-report/
+test-results/
+.venv/
+data-pipeline/
+docs/
+reference/
+package-lock.json
+*.md
