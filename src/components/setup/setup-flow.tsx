@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight, BedDouble, House, KeyRound } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
-import { matchProgram, PROGRAM_SUGGESTIONS } from "@/data/programs";
+import { matchProgramParts, PROGRAM_SUGGESTIONS } from "@/data/programs";
 import { PROVINCE_NAMES } from "@/data/provinces";
 import { REFERENCE } from "@/data/reference";
 import { findSchool, SCHOOLS } from "@/data/schools";
-import { estimateHourlyPay, estimateRent } from "@/engine/estimates";
+import { estimateHourlyPay, estimateRent, estimateTuitionPerTerm } from "@/engine/estimates";
 import {
   estimateStudyCosts,
   type Housing,
@@ -115,7 +115,15 @@ export function SetupFlow() {
   const school = findSchool(schoolId);
   const [province, setProvince] = useState<Province>(saved?.province ?? school?.province ?? "ON");
   const [program, setProgram] = useState(profile.program ?? "");
-  const match = matchProgram(program);
+  // Pay follows the first subject named; tuition follows the costlier one (double degrees).
+  const parts = matchProgramParts(program);
+  const match = parts[0]!;
+  const tuitionOf = (field: string) =>
+    estimateTuitionPerTerm(REFERENCE.tuition, province, field)?.amount ?? 0;
+  const tuitionField = parts.reduce(
+    (best, p) => (tuitionOf(p.fieldOfStudy) > tuitionOf(best) ? p.fieldOfStudy : best),
+    match.fieldOfStudy,
+  );
   const starts = useMemo(() => upcomingTermStarts(new Date()), []);
   const [startMonth, setStartMonth] = useState<YearMonth>(
     (saved?.startMonth as YearMonth | undefined) ?? starts[1] ?? starts[0]!,
@@ -136,7 +144,7 @@ export function SetupFlow() {
   const estimates = estimateStudyCosts(
     REFERENCE,
     province,
-    match.fieldOfStudy,
+    tuitionField,
     rentEstimate ?? {
       amount: medianRoomRent(),
       source: "Middle of Statistics Canada's average room rents across cities",
@@ -193,7 +201,7 @@ export function SetupFlow() {
     const next = planFromFirstRun(
       {
         province,
-        fieldOfStudy: match.fieldOfStudy,
+        fieldOfStudy: tuitionField,
         roleCategory: match.roleCategory,
         city: school?.rentCity,
         startMonth,
@@ -291,7 +299,12 @@ export function SetupFlow() {
                   ]}
                   hint="Type to jump to your school."
                 />
-                <ProgramField value={program} onChange={setProgram} matched={match.matched} />
+                <ProgramField
+                  value={program}
+                  onChange={setProgram}
+                  matched={match.matched}
+                  double={parts.length > 1}
+                />
                 <SelectField
                   label="Province you study in"
                   value={province}
@@ -533,10 +546,12 @@ function ProgramField({
   value,
   onChange,
   matched,
+  double,
 }: {
   value: string;
   onChange: (v: string) => void;
   matched: boolean;
+  double: boolean;
 }) {
   const listId = useId();
   return (
@@ -545,7 +560,9 @@ function ProgramField({
       hint={
         value.trim() && !matched
           ? "We'll use the average for all programs until you add your own tuition and pay."
-          : "Type your program, e.g. Commerce or Software Engineering. Used for tuition and pay estimates."
+          : double
+            ? "A double degree: tuition uses the costlier of the two programs, and pay uses the first one you named. You can change both."
+            : "Type your program, e.g. Commerce or Software Engineering. Used for tuition and pay estimates."
       }
     >
       {({ id, describedBy }) => (

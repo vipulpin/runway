@@ -123,6 +123,47 @@ export const PROGRAM_SUGGESTIONS: readonly string[] = [
   "Global Business and Digital Arts",
   "User Experience Design",
   "Architecture",
+  // Double degrees, majors and options: each part is matched on its own.
+  "Business Administration and Computer Science (double degree)",
+  "Business Administration and Mathematics (double degree)",
+  "Computer Science and Financial Management",
+  "Mathematics and Chartered Professional Accountancy",
+  "Honours Mathematics, Major in Actuarial Science",
+  "Honours Arts, Major in Economics",
+  "Honours Science, Major in Biology",
+  "Arts and Business",
+  "Biotechnology and Economics",
+  "Engineering, Option in Entrepreneurship",
+  "Business Technology Management",
+  "Information Technology",
+  "Cybersecurity",
+  "Aerospace Engineering",
+  "Biomedical Engineering",
+  "Nanotechnology Engineering",
+  "Environmental Engineering",
+  "Life Sciences",
+  "Health Sciences",
+  "Public Health",
+  "Medical Radiation Sciences",
+  "Nutrition and Food",
+  "Supply Chain Management",
+  "Hospitality and Tourism",
+  "Fashion",
+  "Journalism",
+  "Media Production",
+  "Game Design",
+  "Industrial Design",
+  "Social Work",
+  "Criminology",
+  "Sociology",
+  "Philosophy",
+  "Geography",
+  "Earth Sciences",
+  "Music",
+  "Concurrent Education",
+  "Computer Programming (college)",
+  "Business Administration (college diploma)",
+  "Early Childhood Education (college)",
 ];
 
 interface ProgramRule {
@@ -187,7 +228,15 @@ const PROGRAM_RULES: readonly ProgramRule[] = [
     roleCategory: "engineering-mechanical",
   },
   {
-    keywords: ["computer sci", "comp sci", "computing", "cs", "informatics", "game dev"],
+    keywords: [
+      "computer sci",
+      "comp sci",
+      "computing",
+      "cs",
+      "informatics",
+      "game dev",
+      "programming",
+    ],
     areaId: "cs",
     fieldOfStudy: MATH_CS,
     roleCategory: "software",
@@ -205,7 +254,7 @@ const PROGRAM_RULES: readonly ProgramRule[] = [
     roleCategory: "data",
   },
   {
-    keywords: ["accounting", "afm", "cpa"],
+    keywords: ["accounting", "accountan", "afm", "cpa"],
     areaId: "accounting",
     fieldOfStudy: BUSINESS,
     roleCategory: "accounting",
@@ -235,12 +284,26 @@ const PROGRAM_RULES: readonly ProgramRule[] = [
     roleCategory: "hr",
   },
   {
-    keywords: ["commerce", "business", "bba", "bcom", "management", "entrepreneur"],
+    keywords: [
+      "commerce",
+      "business",
+      "bba",
+      "bcom",
+      "management",
+      "entrepreneur",
+      "hospitality",
+      "tourism",
+    ],
     areaId: "business",
     fieldOfStudy: BUSINESS,
     roleCategory: "business-analysis",
   },
-  { keywords: ["mathemat", "math"], areaId: "math", fieldOfStudy: MATH_CS, roleCategory: "data" },
+  {
+    keywords: ["mathemat", "math", "bmath"],
+    areaId: "math",
+    fieldOfStudy: MATH_CS,
+    roleCategory: "data",
+  },
   {
     keywords: ["architect"],
     areaId: "design",
@@ -257,6 +320,8 @@ const PROGRAM_RULES: readonly ProgramRule[] = [
       "music",
       "communication",
       "digital art",
+      "fashion",
+      "journalism",
     ],
     areaId: "design",
     fieldOfStudy: ARTS,
@@ -337,6 +402,31 @@ export interface ProgramMatch {
 function hasKeyword(text: string, keyword: string): boolean {
   if (keyword.length > 4) return text.includes(keyword);
   return new RegExp(`(^|[^a-z])${keyword}([^a-z]|$)`).test(text);
+}
+
+/** Words that name a degree's structure, not its subject. */
+const STRUCTURE =
+  /\((?:double|dual|joint|combined|concurrent)[^)]*\)|\b(?:double|dual|joint|combined)\s+degrees?\b|\b(?:honours|honors|bachelor of|bachelors?|degree|diploma|program)\b/g;
+/** Minors, options and specialisations don't change tuition or pay estimates. */
+const SIDE = /\b(?:minor|option|speciali[sz]ation|concentration|stream)\s+(?:in\s+)?[^,;()]*/g;
+const SPLIT = /\s+and\s+|\s*&\s*|\s*\+\s*|\s*\/\s*|\s*,\s*|\s*;\s*/;
+
+/**
+ * Every subject in a typed program name, most important first: a major comes before the rest,
+ * and double degrees ("BBA and Math", "CS + Business", "X/Y") give one match per part. Parts
+ * that match the same field of study are kept once. Falls back to the whole name.
+ */
+export function matchProgramParts(name: string): ProgramMatch[] {
+  let text = name.toLowerCase().replace(SIDE, " ");
+  const major = /\bmajor\s+(?:in\s+)?([^,;()]+)/.exec(text);
+  if (major) text = `${major[1]}, ${text.replace(major[0], " ")}`;
+  text = text.replace(STRUCTURE, " ");
+  const out: ProgramMatch[] = [];
+  for (const part of text.split(SPLIT)) {
+    const m = matchProgram(part);
+    if (m.matched && !out.some((o) => o.fieldOfStudy === m.fieldOfStudy)) out.push(m);
+  }
+  return out.length > 0 ? out : [matchProgram(name)];
 }
 
 /** Match a typed program name to a Statistics Canada field of study and a Job Bank role. */
