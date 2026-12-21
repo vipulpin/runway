@@ -34,7 +34,7 @@ export function studentAidNotices(plan: Plan): StudentAidNotice[] {
       continue;
     }
     const study = term as StudyTerm;
-    if (study.studentAid > 0 && workSince.length > 0) {
+    if (study.studentAid + study.aidGrant + study.aidLoan > 0 && workSince.length > 0) {
       const province = study.province ?? plan.homeProvince;
       const coopGross = sum(
         workSince.map((w) => {

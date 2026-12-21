@@ -103,8 +103,12 @@ export const studyTermSchema = z.object({
   partTimeIncomeMonthly: cents.default(0),
   /** Received in the first month of the term. */
   scholarships: cents.default(0),
-  /** Received in the first month of the term. */
+  /** Received in the first month of the term. Older plans put all aid here; it counts as a grant. */
   studentAid: cents.default(0),
+  /** Student aid grants this term (money you don't pay back), paid in the first month. */
+  aidGrant: cents.default(0),
+  /** Student loans this term (paid back after school), paid in the first month. */
+  aidLoan: cents.default(0),
 });
 
 export const termSchema = z.discriminatedUnion("kind", [workTermSchema, studyTermSchema]);
@@ -140,6 +144,11 @@ export const planSchema = z
       .default({ federal: 0, provincial: 0 }),
     /** Month (1–12) of the following year when a tax refund or balance owing lands. */
     refundMonth: z.int().min(1).max(12).default(5),
+    /**
+     * The Ontario (interest-bearing) part of student loans, 0–1, from the student's OSAP notice.
+     * When missing, an estimate from rules/student-aid.ts is used and labelled.
+     */
+    ontarioLoanShare: z.number().min(0).max(1).optional(),
     terms: z.array(termSchema).min(1).max(40),
     oneTimeItems: z.array(oneTimeItemSchema).max(200).default([]),
   })

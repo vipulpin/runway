@@ -20,6 +20,7 @@ export type Category =
   | "part-time"
   | "scholarship"
   | "student-aid"
+  | "student-loan"
   | "refund"
   | "one-time";
 
@@ -127,8 +128,9 @@ function studyItems(term: StudyTerm, plan: Plan): Map<YearMonth, LineItem[]> {
     }
     if (i === 0 && term.scholarships)
       items.push({ category: "scholarship", amount: term.scholarships });
-    if (i === 0 && term.studentAid)
-      items.push({ category: "student-aid", amount: term.studentAid });
+    if (i === 0 && term.studentAid + term.aidGrant)
+      items.push({ category: "student-aid", amount: term.studentAid + term.aidGrant });
+    if (i === 0 && term.aidLoan) items.push({ category: "student-loan", amount: term.aidLoan });
     out.set(month, items);
   });
   return out;
