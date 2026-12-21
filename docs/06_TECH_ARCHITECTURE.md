@@ -6,7 +6,7 @@
 | App | Next.js (App Router), strict mode | TypeScript |
 | Styling | Tailwind CSS + shadcn/ui (Radix) | CSS / TypeScript |
 | Motion | Motion (formerly Framer Motion) | TypeScript |
-| Charts | Recharts (switch to Visx if accessibility needs it) | TypeScript |
+| Charts | Hand-built SVG and HTML bars with a table view (Recharts was dropped, decided 2026-12-21) | TypeScript |
 | State | Zustand persisted to localStorage, versioned schema with migrations | TypeScript |
 | Validation | Zod (inputs, saved plans, AI arguments) | TypeScript |
 | Engine | Pure functions in `src/engine/` | TypeScript |
