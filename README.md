@@ -12,10 +12,15 @@ work terms: tuition, rent, co-op pay, tax withheld versus owed, refunds, student
 Estimates only. Not tax or financial advice.
 
 ## What it does
+- **Setup in five steps:** your school and program (type any program name), your terms on a
+  transit-line picker, where you live each school year (residence, off campus or at home), a cost
+  sheet prefilled with tuition, fees, residence and meal plan, rent, groceries and books that you can
+  keep or edit, and your co-op pay per hour.
 - **Plan:** your balance month by month, the lowest point and when it happens, one card per term.
   Every term can be detailed later (role, hours, pay type, bonuses, rent, one-time costs), and
   anything you skip uses a labelled estimate.
-- **Tax:** each year's refund or balance owing, with the steps shown. Federal tax plus every province
+- **Tax:** each year's refund or balance owing, where each work term's pay goes (tax, CPP, EI,
+  take-home), and a timeline from the last paycheque to the April 30 deadline and the refund. Federal tax plus every province
   and territory except Quebec (clearly labelled until it is supported).
 - **Savings:** a suggested order for money left after a work term (next terms, emergency fund, TFSA,
   FHSA, RRSP).
@@ -48,7 +53,8 @@ results into words.
 ## Where the numbers come from
 Every tax, benefit and student-aid figure lives as data in [`src/engine/rules/`](src/engine/rules/)
 with its jurisdiction, tax year, source link and the date it was checked. Pay estimates come from Job
-Bank, rent from Statistics Canada asking rents, and tuition from Statistics Canada. The data pipeline
+Bank, rent from Statistics Canada asking rents, and tuition and compulsory fees from Statistics
+Canada. Residence and meal-plan costs come from schools' published housing fees. The data pipeline
 in [`data-pipeline/`](data-pipeline/) downloads and cleans these into DuckDB and exports the app's
 JSON. Sources and their licences are in [`docs/08_DATA_SOURCES.md`](docs/08_DATA_SOURCES.md).
 
