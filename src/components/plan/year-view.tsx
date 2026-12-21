@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, CircleAlert, TrendingDown } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CircleAlert, Landmark, TrendingDown } from "lucide-react";
 import { motion } from "motion/react";
 import { useId, useState } from "react";
 import type { MonthRow } from "@/engine/cashflow";
 import { monthOf } from "@/engine/months";
-import type { YearSummary } from "@/engine/years";
+import { groupOf, type InGroup, type OutGroup, type YearSummary } from "@/engine/years";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
 import { formatMoney } from "@/lib/money-input";
@@ -119,47 +119,89 @@ export function YearView({ years, termLabels, title = "Year by year" }: Props) {
   );
 }
 
+const IN_LABEL: Record<InGroup, string> = {
+  pay: "Co-op pay, after tax",
+  grants: "Grants and scholarships",
+  loans: "Student loans",
+  refund: "Tax refund",
+  "other-in": "Other money in",
+};
+const OUT_LABEL: Record<OutGroup, string> = {
+  tuition: "Tuition and fees",
+  housing: "Rent or residence",
+  living: "Food and everyday",
+  books: "Books and supplies",
+  "tax-owing": "Tax owing",
+  "other-out": "Moving and other",
+};
+
 function YearPanel({ y, termLabels }: { y: YearSummary; termLabels: Record<string, string> }) {
   const [asTable, setAsTable] = useState(false);
   const tableId = useId();
   const change = y.endBalance - y.startBalance;
+  const endLabel = y.months.at(-1)?.month.endsWith("-12") ? "Dec 31" : "end of plan";
   return (
     <div className="grid gap-5">
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="Money in" tint="bg-tint-mint" icon={<ArrowDownRight className="size-4" />}>
+        <Tile
+          label="Money in"
+          tint="bg-tint-mint"
+          icon={<ArrowDownRight className="size-4" />}
+          note="Pay counted after tax"
+        >
           <CountUp cents={y.moneyIn} />
         </Tile>
-        <Tile label="Money out" tint="bg-tint-peach" icon={<ArrowUpRight className="size-4" />}>
+        <Tile
+          label="Money out"
+          tint="bg-tint-peach"
+          icon={<ArrowUpRight className="size-4" />}
+          note="School, rent, food and more"
+        >
           <CountUp cents={y.moneyOut} />
         </Tile>
         <Tile
-          label={`Balance, ${y.months.length < 12 ? "end of plan" : "Dec 31"}`}
+          label={`Your money, ${endLabel}`}
           tint="bg-tint-lavender"
-          note={`${change >= 0 ? "Up" : "Down"} ${formatMoney(Math.abs(change))} from ${formatMoney(y.startBalance)}`}
+          note={`${change >= 0 ? "Up" : "Down"} ${formatMoney(Math.abs(change))} this year`}
         >
-          <CountUp cents={y.endBalance} />
-        </Tile>
-        <Tile
-          label="Lowest point"
-          tint={
-            y.lowest.balance < 0
-              ? "bg-surface border border-negative/40"
-              : "bg-surface border border-border"
-          }
-          icon={
-            y.lowest.balance < 0 ? (
-              <CircleAlert className="size-4 text-negative" />
-            ) : (
-              <TrendingDown className="size-4" />
-            )
-          }
-          note={`${longMonth(y.lowest.month)}${y.lowest.balance < 0 ? ", below $0" : ""}`}
-        >
-          <span className={y.lowest.balance < 0 ? "text-negative" : undefined}>
-            <CountUp cents={y.lowest.balance} />
+          <span className={y.endBalance < 0 ? "text-negative" : undefined}>
+            <CountUp cents={y.endBalance} />
           </span>
         </Tile>
+        {y.loansOwed > 0 ? (
+          <Tile
+            label="Owed to the government"
+            tint="bg-surface border border-border"
+            icon={<Landmark className="size-4" />}
+            note="Student loans. No interest while you're in school or on co-op"
+          >
+            <CountUp cents={y.loansOwed} />
+          </Tile>
+        ) : (
+          <Tile
+            label="Lowest point"
+            tint={
+              y.lowest.balance < 0
+                ? "bg-surface border border-negative/40"
+                : "bg-surface border border-border"
+            }
+            icon={
+              y.lowest.balance < 0 ? (
+                <CircleAlert className="size-4 text-negative" />
+              ) : (
+                <TrendingDown className="size-4" />
+              )
+            }
+            note={`${longMonth(y.lowest.month)}${y.lowest.balance < 0 ? ", below $0" : ""}`}
+          >
+            <span className={y.lowest.balance < 0 ? "text-negative" : undefined}>
+              <CountUp cents={y.lowest.balance} />
+            </span>
+          </Tile>
+        )}
       </dl>
+
+      <Breakdown y={y} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Legend />
@@ -180,6 +222,77 @@ function YearPanel({ y, termLabels }: { y: YearSummary; termLabels: Record<strin
           <MonthBars months={y.months} termLabels={termLabels} lowest={y.lowest.month} />
         )}
       </div>
+      {y.later.length > 0 ? (
+        <p className="rounded-[16px] bg-tint-mint px-4 py-3 text-sm">
+          After your last term:{" "}
+          {y.later
+            .map(
+              (l) =>
+                `${l.amount >= 0 ? "a tax refund of about" : "tax owing of about"} ${formatMoney(Math.abs(l.amount))} in ${longMonth(l.month)}`,
+            )
+            .join(", and ")}
+          .
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Where the year's money comes from and goes, one row per group, every amount written out. */
+function Breakdown({ y }: { y: YearSummary }) {
+  const reduce = useReduceMotion();
+  const max = Math.max(
+    1,
+    ...y.moneyInBy.map((g) => g.amount),
+    ...y.moneyOutBy.map((g) => g.amount),
+  );
+  const column = (
+    title: string,
+    rows: { key: string; label: string; amount: number }[],
+    bar: string,
+  ) => (
+    <div>
+      <h3 className="text-sm font-semibold">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">Nothing this year.</p>
+      ) : (
+        <ul className="mt-2 grid gap-2.5">
+          {rows.map((r, i) => (
+            <li key={r.key}>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-muted">{r.label}</span>
+                <span className="font-medium tabular-nums">{formatMoney(r.amount)}</span>
+              </div>
+              <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-bg">
+                <motion.div
+                  className={cn("h-2 rounded-full", bar)}
+                  style={{
+                    width: `${Math.max(2, (r.amount / max) * 100)}%`,
+                    transformOrigin: "left",
+                  }}
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.5, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+  return (
+    <div className="grid gap-6 rounded-[16px] border border-border p-4 sm:grid-cols-2">
+      {column(
+        "Where it comes from",
+        y.moneyInBy.map((g) => ({ key: g.group, label: IN_LABEL[g.group], amount: g.amount })),
+        "bg-positive",
+      )}
+      {column(
+        "Where it goes",
+        y.moneyOutBy.map((g) => ({ key: g.group, label: OUT_LABEL[g.group], amount: g.amount })),
+        "bg-brand",
+      )}
     </div>
   );
 }
@@ -383,23 +496,36 @@ function MonthBars({
             · {shown.termId ? termLabels[shown.termId] : KIND_LABEL[shown.kind]}
           </span>
         </p>
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums">
-          <span>
-            <span className="text-muted">In </span>
-            {formatMoney(shown.moneyIn)}
-          </span>
-          <span>
-            <span className="text-muted">Out </span>
-            {formatMoney(shown.moneyOut)}
-          </span>
-          <span className={shown.balance < 0 ? "font-semibold text-negative" : "font-semibold"}>
-            <span className="font-normal text-muted">Balance </span>
-            {formatMoney(shown.balance)}
-          </span>
+        <p className={shown.balance < 0 ? "font-semibold text-negative" : "font-semibold"}>
+          <span className="font-normal text-muted">Your money at month end </span>
+          <span className="tabular-nums">{formatMoney(shown.balance)}</span>
         </p>
+        <ul className="flex w-full flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums">
+          {monthGroups(shown).map((g) => (
+            <li key={g.label}>
+              <span className="text-muted">{g.label} </span>
+              {g.amount >= 0 ? "+" : "−"}
+              {formatMoney(Math.abs(g.amount))}
+            </li>
+          ))}
+        </ul>
       </motion.div>
     </div>
   );
+}
+
+/** One month's money by group, largest first: pay after tax, rent, food and so on. */
+function monthGroups(m: MonthRow): { label: string; amount: number }[] {
+  const totals = new Map<string, number>();
+  for (const item of m.items) {
+    const g = groupOf(item);
+    const label = g.side === "in" ? IN_LABEL[g.group] : OUT_LABEL[g.group];
+    totals.set(label, (totals.get(label) ?? 0) + item.amount);
+  }
+  return [...totals.entries()]
+    .filter(([, amount]) => amount !== 0)
+    .map(([label, amount]) => ({ label, amount }))
+    .sort((x, y) => Math.abs(y.amount) - Math.abs(x.amount));
 }
 
 /** One card per year: where it ends, its lowest month and a small picture of its shape. */

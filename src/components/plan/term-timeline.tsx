@@ -1,5 +1,6 @@
 import { Briefcase, GraduationCap } from "lucide-react";
 import type { Term } from "@/engine/schema";
+import type { WorkTermMonthly } from "@/engine/take-home";
 import { formatMoney } from "@/lib/money-input";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +8,8 @@ interface Props {
   terms: readonly Term[];
   labels: Record<string, string>;
   onOpen: (termId: string) => void;
+  /** Average pay a month for each work term, from the engine. */
+  monthly?: Record<string, WorkTermMonthly>;
 }
 
 function detail(term: Term): { text: string; estimate: boolean } {
@@ -16,7 +19,7 @@ function detail(term: Term): { text: string; estimate: boolean } {
       estimate: term.tuitionSource === "statcan",
     };
   }
-  const unit = term.pay.type === "hourly" ? "/h" : "/yr";
+  const unit = term.pay.type === "hourly" ? `/h · ${term.pay.hoursPerWeek} h/wk` : "/yr";
   return {
     text: `${formatMoney(term.pay.amount, { showCents: term.pay.type === "hourly" })}${unit}`,
     estimate: term.pay.source !== "offer",
@@ -24,14 +27,14 @@ function detail(term: Term): { text: string; estimate: boolean } {
 }
 
 /** Terms in order. Scrolls sideways on small screens and stays keyboard-scrollable (docs/05). */
-export function TermTimeline({ terms, labels, onOpen }: Props) {
+export function TermTimeline({ terms, labels, onOpen, monthly = {} }: Props) {
   return (
     <section aria-labelledby="timeline-heading">
       <h2 id="timeline-heading" className="text-lg font-semibold">
         Your terms
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Open a term to change it. The chart updates as you type.
+        Open a term to change its tuition, rent, pay or hours. Everything above updates as you type.
       </p>
       <div
         className="mt-3 overflow-x-auto pb-2"
@@ -49,7 +52,7 @@ export function TermTimeline({ terms, labels, onOpen }: Props) {
                   data-term-button={t.id}
                   onClick={() => onOpen(t.id)}
                   className={cn(
-                    "flex w-44 flex-col items-start gap-1 rounded-card border bg-surface p-3 text-left transition-colors duration-150 hover:border-brand",
+                    "flex w-48 flex-col items-start gap-1 rounded-card border bg-surface p-3 text-left transition-colors duration-150 hover:border-brand",
                     t.kind === "work" ? "border-border-strong" : "border-border",
                   )}
                 >
@@ -61,6 +64,14 @@ export function TermTimeline({ terms, labels, onOpen }: Props) {
                     {t.kind === "study" ? "School" : "Work"} · {t.lengthMonths} months
                   </span>
                   <span className="font-mono text-xs tabular-nums">{detail(t).text}</span>
+                  {monthly[t.id] ? (
+                    <span className="text-xs">
+                      <span className="font-semibold tabular-nums">
+                        {formatMoney(monthly[t.id]!.takeHomePerMonth)}
+                      </span>{" "}
+                      a month after tax
+                    </span>
+                  ) : null}
                   {detail(t).estimate ? <span className="text-xs text-muted">Estimate</span> : null}
                 </button>
               </li>

@@ -34,9 +34,8 @@ export function AidNotices({ notices }: { notices: StudentAidNotice[] }) {
           </>
         ) : (
           <>
-            Co-op pay can lower provincial student aid. Check how{" "}
-            {PROVINCE_NAMES[first.province]}&apos;s student aid program counts it, and report it as
-            they ask.
+            Co-op pay can lower provincial student aid. Check how {PROVINCE_NAMES[first.province]}
+            &apos;s student aid program counts it, and report it as they ask.
           </>
         )}
       </p>

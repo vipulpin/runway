@@ -20,6 +20,7 @@ import { usePlanView } from "./use-plan-result";
 import { StudentAidCard } from "./student-aid-card";
 import { YearView } from "./year-view";
 import { yearSummaries } from "@/engine/years";
+import { workTermMonthly } from "@/engine/take-home";
 
 function HeroWithSummary({
   input,
@@ -102,9 +103,14 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
         </p>
       ) : null}
       <YearView years={yearSummaries(result.cashflow)} termLabels={labels} />
+      <TermTimeline
+        terms={plan.terms}
+        labels={labels}
+        onOpen={setOpen}
+        monthly={workTermMonthly(plan, result.tax)}
+      />
       <StudentAidCard plan={plan} input={input ?? plan} />
       <AidNotices notices={aid} />
-      <TermTimeline terms={plan.terms} labels={labels} onOpen={setOpen} />
       {aiEnabled ? <AskBox plan={plan} input={input ?? plan} labels={labels} /> : null}
       <AccuracyCards cards={cards} onOpen={setOpen} />
       <p className="text-sm text-muted">
