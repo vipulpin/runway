@@ -10,7 +10,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1280, height: 900 });
     // A realistic-looking example: savings (an RESP or summer jobs), defaults for the rest.
-    await quickPlan(page, process.env.MONEY ?? "30000");
+    await quickPlan(page, process.env.MONEY ?? "40000");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForTimeout(500);
     await page.screenshot({ path: `docs/images/plan-${scheme}.png` });
