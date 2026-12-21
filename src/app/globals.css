@@ -5,39 +5,55 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens (docs/04_DESIGN_SYSTEM.md). Contrast checked 2026-12-20, WCAG 2.2 AA:
- * every text colour is at least 4.5:1 on bg and surface in both themes (lowest: light warning on bg, 4.87:1).
- * `border-strong` is for input/control outlines and is at least 3:1 (WCAG 1.4.11).
- * `brand-ink` is text placed ON a brand background: white in light mode (6.95:1), near-black in dark (7.4:1).
+ * Design tokens (docs/04_DESIGN_SYSTEM.md), theme "Ledger & Line": warm statement paper, ink-black
+ * actions, and two transit-line colours that mark study and work terms everywhere (term picker,
+ * timeline, chart bands). Contrast checked 2026-12-20, WCAG 2.2 AA, both themes:
+ * - Text tokens are >= 4.5:1 on bg and surface (lowest: light accent on bg, 5.18:1).
+ * - `border-strong` (input outlines) is >= 3:1 on bg and surface (lowest: dark on surface, 3.11:1).
+ * - `brand-ink` on `brand` is 16.6:1 light, 15.6:1 dark.
+ * - `study`/`work` fills are >= 3:1 against surface (light work 3.46:1), and `study-ink`/`work-ink`
+ *   (text placed on those fills) are >= 4.5:1 (lowest: light ink on work, 4.79:1).
  */
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --ink: #0f1115;
-  --muted: #5b6472;
-  --brand: #2449d8;
-  --brand-ink: #ffffff;
-  --positive: #0f7b4d;
-  --warning: #a35a00;
-  --negative: #b42318;
-  --border: #e4e4e0;
-  --border-strong: #80878f;
-  --shadow-card: 0 1px 2px rgb(15 17 21 / 0.04), 0 4px 16px rgb(15 17 21 / 0.06);
+  --bg: #f2ede3;
+  --surface: #fbf8f2;
+  --ink: #1b1915;
+  --muted: #5d574c;
+  --brand: #1b1915;
+  --brand-ink: #fbf8f2;
+  --accent: #b03a24;
+  --study: #2c5aa0;
+  --study-ink: #fbf8f2;
+  --work: #b47a0c;
+  --work-ink: #1b1915;
+  --chart: #2c5aa0;
+  --positive: #2d6a3e;
+  --warning: #8f5200;
+  --negative: #b0281c;
+  --border: #ddd5c6;
+  --border-strong: #857d70;
+  --shadow-card: 0 1px 0 rgb(27 25 21 / 0.06), 0 6px 20px -8px rgb(27 25 21 / 0.12);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b0d10;
-  --surface: #14171c;
-  --ink: #eceef1;
-  --muted: #9aa4b2;
-  --brand: #7c9bff;
-  --brand-ink: #0b0d10;
-  --positive: #4cc38a;
-  --warning: #f0a84a;
-  --negative: #ff7a70;
-  --border: #262a31;
-  --border-strong: #6b7480;
+  --bg: #14120f;
+  --surface: #1d1a16;
+  --ink: #f0eadf;
+  --muted: #a89f91;
+  --brand: #f0eadf;
+  --brand-ink: #14120f;
+  --accent: #f08a6c;
+  --study: #86a9e8;
+  --study-ink: #14120f;
+  --work: #eab54a;
+  --work-ink: #14120f;
+  --chart: #86a9e8;
+  --positive: #74c48d;
+  --warning: #e9ad4c;
+  --negative: #ff8b7b;
+  --border: #332e27;
+  --border-strong: #6f675b;
   /* Dark mode uses borders instead of shadows. */
   --shadow-card: none;
   color-scheme: dark;
@@ -50,6 +66,12 @@
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-study: var(--study);
+  --color-study-ink: var(--study-ink);
+  --color-work: var(--work);
+  --color-work-ink: var(--work-ink);
+  --color-chart: var(--chart);
   --color-positive: var(--positive);
   --color-warning: var(--warning);
   --color-negative: var(--negative);
@@ -58,6 +80,8 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Display serif for page titles and the headline number: the "statement" in the ledger. */
+  --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
 
   /* Type scale 12/14/16/20/24/32/56. Tailwind's xs/sm/base/xl/2xl already match; 3xl and hero don't. */
   --text-3xl: 2rem;
@@ -65,8 +89,8 @@
   --text-hero: 3.5rem;
   --text-hero--line-height: 1.05;
 
-  --radius-card: 14px;
-  --radius-input: 10px;
+  --radius-card: 6px;
+  --radius-input: 4px;
   --shadow-card: var(--shadow-card);
 }
 
@@ -77,6 +101,12 @@
 
   body {
     @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   /* One visible, high-contrast focus ring for every interactive element (2 px, docs/05). */

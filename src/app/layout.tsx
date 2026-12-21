@@ -1,7 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -11,6 +11,12 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 // Mono with tabular figures is used for every money amount, so digits line up in tables.
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// A display serif for titles and the headline number, so pages read like a bank statement.
+const displaySerif = Instrument_Serif({
+  variable: "--font-display-serif",
+  subsets: ["latin"],
+  weight: "400",
+});
 
 // Anonymous, cookieless traffic stats (docs/09 decision #9). Vercel sets VERCEL=1 when it builds
 // the site, so nothing loads locally or in CI, where the analytics endpoints don't exist.
@@ -24,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d10" },
+    { media: "(prefers-color-scheme: light)", color: "#f2ede3" },
+    { media: "(prefers-color-scheme: dark)", color: "#14120f" },
   ],
 };
 
@@ -33,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     // suppressHydrationWarning: next-themes sets the theme class on <html> before React loads.
     <html lang="en-CA" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-dvh flex-col`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} flex min-h-dvh flex-col`}>
         <Providers>
           <SkipLink />
           <SiteHeader />

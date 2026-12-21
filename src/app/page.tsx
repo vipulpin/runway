@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export default function LandingPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-start px-4 py-16 sm:px-6 sm:py-24">
-      <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-hero">
+      <h1 className="max-w-3xl font-display text-5xl leading-[1.02] sm:text-[4.5rem]">
         See if your money lasts through co-op.
       </h1>
       <p className="mt-5 max-w-xl text-lg text-muted">

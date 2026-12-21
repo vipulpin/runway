@@ -97,8 +97,8 @@ export function BalanceChart({
               >
                 <defs>
                   <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset={0} stopColor="var(--color-brand)" stopOpacity={0.25} />
-                    <stop offset={zero} stopColor="var(--color-brand)" stopOpacity={0.05} />
+                    <stop offset={0} stopColor="var(--color-chart)" stopOpacity={0.25} />
+                    <stop offset={zero} stopColor="var(--color-chart)" stopOpacity={0.05} />
                     <stop offset={zero} stopColor="var(--color-negative)" stopOpacity={0.15} />
                     <stop offset={1} stopColor="var(--color-negative)" stopOpacity={0.3} />
                   </linearGradient>
@@ -132,7 +132,7 @@ export function BalanceChart({
                   type="monotone"
                   dataKey="balance"
                   name="Balance"
-                  stroke="var(--color-brand)"
+                  stroke="var(--color-chart)"
                   strokeWidth={2}
                   fill={`url(#${gradientId})`}
                   isAnimationActive={!reduce}

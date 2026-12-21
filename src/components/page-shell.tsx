@@ -11,7 +11,7 @@ interface PageShellProps {
 export function PageShell({ title, lead, children, className }: PageShellProps) {
   return (
     <div className={cn("mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14", className)}>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="font-display text-4xl sm:text-5xl">{title}</h1>
       {lead ? <p className="mt-2 max-w-prose text-muted">{lead}</p> : null}
       <div className="mt-8">{children}</div>
     </div>
