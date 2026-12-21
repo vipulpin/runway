@@ -1,6 +1,3 @@
-"use client";
-
-import { useMemo } from "react";
 import { REFERENCE } from "@/data/reference";
 import { planFromFirstRun } from "@/engine/first-run";
 import { termLabel } from "@/engine/months";
@@ -8,9 +5,13 @@ import { runPlan } from "@/engine/plan";
 import { parsePlan } from "@/engine/schema";
 import { BalanceChart } from "./plan/balance-chart";
 
-/** A live example on the landing page, built by the real engine from typical first-run answers. */
+/**
+ * A live example on the landing page, built by the real engine from typical first-run answers.
+ * A server component: the engine and reference data run at build time, so the browser only gets
+ * the chart and its numbers.
+ */
 export function LandingSample() {
-  const { result, labels } = useMemo(() => {
+  const { result, labels } = (() => {
     const plan = parsePlan(
       planFromFirstRun(
         {
@@ -29,7 +30,7 @@ export function LandingSample() {
       result: runPlan(plan),
       labels: Object.fromEntries(plan.terms.map((t) => [t.id, termLabel(t.startMonth)])),
     };
-  }, []);
+  })();
   return (
     <BalanceChart
       months={result.cashflow.months}
