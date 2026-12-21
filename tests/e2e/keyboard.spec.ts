@@ -24,10 +24,13 @@ test("every header control is reachable by Tab, with a visible 2 px focus ring",
   page,
 }) => {
   await page.goto("/");
+  // Below 768 px the links fold behind the Menu button.
+  const narrow = (page.viewportSize()?.width ?? 1280) < 768;
   const expected = [
     "Skip to main content",
     "Runway",
-    ...APP_ROUTES.filter((r) => r.inNav).map((r) => r.label),
+    ...(narrow ? ["Menu"] : APP_ROUTES.filter((r) => r.inNav).map((r) => r.label)),
+    "Search and commands (Ctrl+K)",
     "Dark theme",
   ];
   for (const name of expected) {
@@ -45,6 +48,8 @@ test("every header control is reachable by Tab, with a visible 2 px focus ring",
 test("the current page is marked in the nav", async ({ page }) => {
   await page.goto("/tax");
   const nav = page.getByRole("navigation", { name: "Main" });
+  const menu = nav.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
   await expect(nav.getByRole("link", { name: "Tax" })).toHaveAttribute("aria-current", "page");
   await expect(nav.locator("[aria-current]")).toHaveCount(1);
 });

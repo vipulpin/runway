@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { termLabel } from "@/engine/months";
 import { EmptyState } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import type { PlanFacts } from "@/engine/facts";
 import type { PlanInput } from "@/engine/schema";
 import { usePlanStore } from "@/store/plan";
+import { useUiStore } from "@/store/ui";
 import { AccuracyCards } from "./accuracy-cards";
 import { AidNotices } from "./aid-notices";
 import { AskBox } from "./ask-box";
@@ -34,7 +35,11 @@ function HeroWithSummary({
 export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
   const view = usePlanView();
   const input = usePlanStore((s) => s.plan);
-  const [open, setOpenState] = useState<string | null>(null);
+  // Kept in a store so the command palette can open a term from any page.
+  const open = useUiStore((s) => s.openTermId);
+  const setOpenState = useUiStore((s) => s.openTerm);
+  // Leaving the dashboard closes the drawer, so it doesn't reopen on the next visit.
+  useEffect(() => () => setOpenState(null), [setOpenState]);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const [lastTerm, setLastTerm] = useState<string | null>(null);
   const setOpen = (termId: string) => {
