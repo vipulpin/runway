@@ -17,7 +17,7 @@ import { applyChange } from "@/engine/scenarios";
 import { PROVINCE_NAMES } from "@/data/provinces";
 import { Button } from "@/components/ui/button";
 import { EstimateBadge } from "@/components/ui/estimate-badge";
-import { Field, inputClass } from "@/components/ui/field";
+import { Checkbox, NumberField, TextField } from "@/components/ui/inputs";
 import { MoneyField } from "@/components/ui/money-field";
 import { formatMoney } from "@/lib/money-input";
 import { SelectField } from "@/components/ui/select-field";
@@ -113,92 +113,6 @@ export function TermDrawer({ plan, termId, label, onClose, returnFocusTo, return
 }
 
 type Update = (change: (t: Term) => Term) => void;
-
-function NumberField({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step,
-  hint,
-}: {
-  label: string;
-  value: number;
-  onChange: (n: number) => void;
-  min: number;
-  max: number;
-  step?: number;
-  hint?: string;
-}) {
-  return (
-    <Field label={label} hint={hint}>
-      {({ id, describedBy }) => (
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          className={inputClass + " font-mono tabular-nums"}
-          value={value}
-          min={min}
-          max={max}
-          step={step}
-          aria-describedby={describedBy}
-          onChange={(e) => {
-            const n = Number(e.target.value);
-            if (e.target.value !== "" && Number.isFinite(n) && n >= min && n <= max) onChange(n);
-          }}
-        />
-      )}
-    </Field>
-  );
-}
-
-function TextField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <Field label={label}>
-      {({ id }) => (
-        <input
-          id={id}
-          className={inputClass}
-          value={value}
-          maxLength={120}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </Field>
-  );
-}
-
-function Checkbox({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-      <input
-        type="checkbox"
-        className="size-5 accent-[var(--color-brand)]"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      {label}
-    </label>
-  );
-}
 
 function MoreDetails({ children }: { children: React.ReactNode }) {
   return (
