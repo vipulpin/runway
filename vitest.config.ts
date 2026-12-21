@@ -3,7 +3,11 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // "server-only" throws outside Next's server build; route tests import server modules directly.
+      "server-only": fileURLToPath(new URL("./tests/unit/empty-module.ts", import.meta.url)),
+    },
   },
   test: {
     // Engine and checker tests are plain functions, so they run in Node (fast, no browser).
