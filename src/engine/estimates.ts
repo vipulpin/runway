@@ -15,6 +15,7 @@ export interface TuitionRow {
 
 export interface WageRow {
   roleCategory: string;
+  roleLabel?: string;
   noc: string;
   nocTitle: string;
   province: string;

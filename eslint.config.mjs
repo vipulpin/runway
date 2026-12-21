@@ -12,7 +12,12 @@ export default defineConfig([
   {
     name: "runway/jsx-a11y-strict",
     files: ["**/*.{jsx,tsx}"],
-    rules: jsxA11y.flatConfigs.strict.rules,
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      // Scrollable areas (timeline, data table) must be focusable so keyboard users can scroll
+      // them (WCAG 2.1.1; axe "scrollable-region-focusable"). Allowed only with role="region".
+      "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["tabpanel", "region"] }],
+    },
   },
 
   // The engine is pure (see src/engine/README.md): no UI, no I/O, no clock, no randomness.
@@ -32,7 +37,8 @@ export default defineConfig([
             },
             {
               group: ["@/store/*", "@/components/*", "@/app/*", "@/ai/*"],
-              message: "The engine can't depend on app code. App code calls the engine, not the reverse.",
+              message:
+                "The engine can't depend on app code. App code calls the engine, not the reverse.",
             },
             {
               group: ["node:*", "fs", "path", "http", "https", "os"],
