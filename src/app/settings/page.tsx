@@ -24,7 +24,9 @@ export default function SettingsPage() {
               nothing from your plan.
             </li>
             <li>No ads, and no selling or sharing of data.</li>
-            <li>Clearing your browser data deletes your plan. Export arrives in a later update.</li>
+            <li>
+              Clearing your browser data deletes your plan. Export a backup from the Profile page.
+            </li>
           </ul>
         </section>
       </div>

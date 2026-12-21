@@ -1,0 +1,351 @@
+"use client";
+
+import { Download, RotateCcw, Upload } from "lucide-react";
+import Link from "next/link";
+import { AlertDialog } from "radix-ui";
+import { useRef, useState } from "react";
+import { PROGRAM_AREAS } from "@/data/programs";
+import { PROVINCE_NAMES } from "@/data/provinces";
+import { findSchool, SCHOOLS } from "@/data/schools";
+import { addMonths, yearOf } from "@/engine/months";
+import { PROVINCES, type PlanInput, type Province } from "@/engine/schema";
+import { EmptyState } from "@/components/page-shell";
+import { Button } from "@/components/ui/button";
+import { MoneyField } from "@/components/ui/money-field";
+import { SelectField } from "@/components/ui/select-field";
+import { exportPlanFile, importPlanFile, planFileName } from "@/lib/plan-file";
+import { usePlanStore } from "@/store/plan";
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const SAME = "same";
+
+function Card({
+  id,
+  title,
+  lead,
+  children,
+}: {
+  id: string;
+  title: string;
+  lead?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="rounded-card border border-border bg-surface p-6 shadow-card"
+    >
+      <h2 id={id} className="text-xl font-semibold">
+        {title}
+      </h2>
+      {lead ? <p className="mt-1 max-w-prose text-sm text-muted">{lead}</p> : null}
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+/** Years the plan covers, for "province on December 31" (tax uses where you live then). */
+function planYears(plan: PlanInput): number[] {
+  const first = plan.terms[0];
+  const last = plan.terms[plan.terms.length - 1];
+  if (!first || !last) return [];
+  const from = yearOf(first.startMonth);
+  const to = yearOf(addMonths(last.startMonth, last.lengthMonths - 1));
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
+
+function DataCard() {
+  const { plan, profile, setPlan, reset } = usePlanStore();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+
+  return (
+    <section
+      aria-labelledby="data-heading"
+      className="rounded-card border border-border bg-surface p-6 shadow-card"
+    >
+      <h2 id="data-heading" className="text-xl font-semibold">
+        Your data
+      </h2>
+      <p className="mt-1 max-w-prose text-sm text-muted">
+        Your plan lives only in this browser. Export it to keep a backup or move it to another
+        device.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {plan ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              const today = new Date();
+              const blob = new Blob([exportPlanFile({ plan, profile }, today)], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = planFileName(today);
+              a.click();
+              URL.revokeObjectURL(url);
+              setMessage({ tone: "ok", text: "Plan exported. Keep the file somewhere safe." });
+            }}
+          >
+            <Download aria-hidden="true" /> Export plan
+          </Button>
+        ) : null}
+        <Button variant="secondary" onClick={() => fileInput.current?.click()}>
+          <Upload aria-hidden="true" /> Import a plan
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Plan file to import"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            const result = importPlanFile(await file.text());
+            if (result.ok && result.state.plan) {
+              setPlan(result.state.plan, result.state.profile);
+              setMessage({ tone: "ok", text: "Plan imported." });
+            } else if (!result.ok) {
+              setMessage({ tone: "error", text: result.error });
+            }
+          }}
+        />
+        {plan ? (
+          <AlertDialog.Root>
+            <AlertDialog.Trigger asChild>
+              <Button variant="ghost" className="text-negative">
+                <RotateCcw aria-hidden="true" /> Delete my plan
+              </Button>
+            </AlertDialog.Trigger>
+            <AlertDialog.Portal>
+              <AlertDialog.Overlay className="fixed inset-0 z-40 bg-ink/30" />
+              <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card border border-border bg-surface p-6 shadow-card">
+                <AlertDialog.Title className="text-lg font-semibold">
+                  Delete your plan?
+                </AlertDialog.Title>
+                <AlertDialog.Description className="mt-2 text-muted">
+                  This removes your plan and profile from this browser. Export first if you might
+                  want it back.
+                </AlertDialog.Description>
+                <div className="mt-6 flex justify-end gap-3">
+                  <AlertDialog.Cancel asChild>
+                    <Button variant="secondary">Keep it</Button>
+                  </AlertDialog.Cancel>
+                  <AlertDialog.Action asChild>
+                    <Button
+                      className="bg-negative text-surface hover:bg-negative/90"
+                      onClick={() => {
+                        reset();
+                        setMessage({
+                          tone: "ok",
+                          text: "Your plan was deleted from this browser.",
+                        });
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </AlertDialog.Action>
+                </div>
+              </AlertDialog.Content>
+            </AlertDialog.Portal>
+          </AlertDialog.Root>
+        ) : null}
+      </div>
+      <p
+        role="status"
+        aria-live="polite"
+        className={
+          message?.tone === "error"
+            ? "mt-3 text-sm font-medium text-negative"
+            : "mt-3 text-sm text-muted"
+        }
+      >
+        {message?.text}
+      </p>
+    </section>
+  );
+}
+
+export function Profile() {
+  const { hydrated, plan } = usePlanStore();
+  if (!hydrated) return <p aria-busy="true">Loading your profile…</p>;
+  // The data card stays in the same place in both layouts, so its status message survives
+  // an import that switches the page from "no profile" to the full profile.
+  return (
+    <div className="grid gap-6">
+      {plan ? (
+        <ProfileCards plan={plan} />
+      ) : (
+        <EmptyState
+          title="No profile yet"
+          description="Your profile is created when you build your first plan. Or import a plan you exported before."
+          action={
+            <Button asChild>
+              <Link href="/start">Build my plan — 1 minute</Link>
+            </Button>
+          }
+        />
+      )}
+      <DataCard />
+    </div>
+  );
+}
+
+function ProfileCards({ plan: current }: { plan: PlanInput }) {
+  const { profile, setPlan, updatePlan } = usePlanStore();
+  const set = (patch: Partial<PlanInput>) => updatePlan((p) => ({ ...p, ...patch }));
+  const school = findSchool(profile.schoolId);
+  const residence = current.residenceByYear ?? {};
+  const carry = current.tuitionCarryForward ?? { federal: 0, provincial: 0 };
+
+  return (
+    <>
+      <Card id="school-heading" title="School and program">
+        <SelectField
+          label="School"
+          value={profile.schoolId ?? "not-listed"}
+          onChange={(id) => {
+            const s = findSchool(id);
+            setPlan(
+              { ...current, seasonNames: s?.seasonNames },
+              { ...profile, schoolId: s?.id, rentCity: s?.rentCity ?? profile.rentCity },
+            );
+          }}
+          options={[
+            ...SCHOOLS.map((s) => ({ value: s.id, label: s.name })),
+            { value: "not-listed", label: "My school isn't listed" },
+          ]}
+          hint={
+            school?.seasonNames
+              ? "Term names follow your school (for example Spring instead of Summer)."
+              : undefined
+          }
+        />
+        <SelectField
+          label="Program area"
+          value={profile.programAreaId ?? "other"}
+          onChange={(programAreaId) => setPlan(current, { ...profile, programAreaId })}
+          options={PROGRAM_AREAS.map((p) => ({ value: p.id, label: p.label }))}
+          hint="Used for estimates in terms you add later."
+        />
+      </Card>
+
+      <Card
+        id="province-heading"
+        title="Province"
+        lead="Tax depends on the province you live in on December 31. If you move for a work term but keep your home, it usually stays the same."
+      >
+        <SelectField
+          label="Home province"
+          value={current.homeProvince}
+          onChange={(p) => set({ homeProvince: p as Province })}
+          options={PROVINCES.map((p) => ({ value: p, label: PROVINCE_NAMES[p] }))}
+        />
+        {planYears(current).map((year) => (
+          <SelectField
+            key={year}
+            label={`Province on December 31, ${year}`}
+            value={residence[String(year)] ?? SAME}
+            onChange={(p) => {
+              const next = { ...residence };
+              if (p === SAME) delete next[String(year)];
+              else next[String(year)] = p as Province;
+              set({ residenceByYear: next });
+            }}
+            options={[
+              { value: SAME, label: `Same as home (${PROVINCE_NAMES[current.homeProvince]})` },
+              ...PROVINCES.map((p) => ({ value: p, label: PROVINCE_NAMES[p] })),
+            ]}
+          />
+        ))}
+      </Card>
+
+      <Card
+        id="defaults-heading"
+        title="Money defaults"
+        lead="Used for months between terms and for any term that doesn't set its own."
+      >
+        <MoneyField
+          label="Money you have now"
+          value={current.startingBalance}
+          onChange={(startingBalance) => set({ startingBalance })}
+          allowNegative
+        />
+        <MoneyField
+          label="Rent"
+          value={current.defaults.monthlyRent}
+          onChange={(monthlyRent) => set({ defaults: { ...current.defaults, monthlyRent } })}
+          suffix="/ month"
+        />
+        <MoneyField
+          label="Living costs"
+          value={current.defaults.monthlyLiving}
+          onChange={(monthlyLiving) => set({ defaults: { ...current.defaults, monthlyLiving } })}
+          suffix="/ month"
+          hint="Food, phone, transit and personal spending. Starts at $800, an estimate."
+        />
+        <SelectField
+          label="Tax refund arrives in"
+          value={String(current.refundMonth ?? 5)}
+          onChange={(m) => set({ refundMonth: Number(m) })}
+          options={MONTH_NAMES.map((name, i) => ({
+            value: String(i + 1),
+            label: `${name} of the next year`,
+          }))}
+          hint="Most people who file in March or April get their refund by May."
+        />
+      </Card>
+
+      <Card
+        id="carry-heading"
+        title="Unused tuition from past years"
+        lead="If an earlier tax return carried tuition forward, add it here. It's on your latest Notice of Assessment."
+      >
+        <MoneyField
+          label="Federal amount"
+          value={carry.federal ?? 0}
+          onChange={(federal) => set({ tuitionCarryForward: { ...carry, federal } })}
+        />
+        <MoneyField
+          label="Provincial amount"
+          value={carry.provincial ?? 0}
+          onChange={(provincial) => set({ tuitionCarryForward: { ...carry, provincial } })}
+        />
+      </Card>
+
+      <section
+        aria-labelledby="history-heading"
+        className="rounded-card border border-border bg-surface p-6 shadow-card"
+      >
+        <h2 id="history-heading" className="text-xl font-semibold">
+          Co-op history
+        </h2>
+        <p className="mt-1 max-w-prose text-sm text-muted">
+          Past work terms are part of your plan. Open one on the{" "}
+          <Link href="/plan" className="underline underline-offset-2">
+            plan page
+          </Link>
+          , type your real pay, and set its status to Completed.
+        </p>
+      </section>
+    </>
+  );
+}
