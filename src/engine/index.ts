@@ -26,3 +26,4 @@ export * from "./rules/living-costs";
 export * from "./rules/tax-dates";
 export * from "./student-debt";
 export * from "./years";
+export * from "./take-home";

@@ -40,6 +40,9 @@ export interface StudyCosts {
   everydayMonthly: number;
 }
 
+/** A typical full-time co-op week. Most co-op jobs are 35 to 40 hours. */
+export const DEFAULT_HOURS_PER_WEEK = 37.5;
+
 export interface FirstRunAnswers {
   province: Province;
   /** StatCan field of study for tuition, e.g. "Engineering". */
@@ -63,6 +66,8 @@ export interface FirstRunAnswers {
   costs?: Partial<StudyCosts>;
   /** Co-op pay the student expects, cents an hour. Missing: Job Bank's low wage (an estimate). */
   hourlyPay?: number;
+  /** Hours a week at co-op jobs. Missing: 37.5, a typical full-time week. */
+  hoursPerWeek?: number;
   /** OSAP or other student aid for every study term, from the student's notice (cents a term). */
   aidPerTerm?: { grant: number; loan: number };
 }
@@ -197,8 +202,10 @@ export function planFromFirstRun(answers: FirstRunAnswers, data: ReferenceData):
       pay: {
         type: "hourly" as const,
         amount: pay.amount,
-        hoursPerWeek: 37.5,
-        frequency: "biweekly" as const,
+        hoursPerWeek: answers.hoursPerWeek ?? DEFAULT_HOURS_PER_WEEK,
+        // Twice a month: every month of the term gets the same pay, so the plan reads steadily.
+        // (Biweekly gives one month in each term a third paycheque.) Editable per term.
+        frequency: "semimonthly" as const,
         source: pay.source,
       },
       monthlyRent: answers.monthlyRent,
