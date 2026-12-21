@@ -8,12 +8,6 @@
  * highlight and the lavender, mint and peach tints.
  */
 
-export interface Mark {
-  text: string;
-  label: string;
-  tint: "lavender" | "mint" | "peach";
-}
-
 export interface Stage {
   hook(): Promise<void>;
   brand(): Promise<void>;
@@ -25,8 +19,8 @@ export interface Stage {
   press(): Promise<void>;
   zoom(x: number, y: number, scale: number, ms?: number): Promise<void>;
   scrollTo(y: number, ms?: number): Promise<void>;
-  reads(question: string, marks: Mark[], notes: string[]): Promise<void>;
-  count(lead: string, strong: string, cents: number, note: string): Promise<void>;
+  spot(x: number, y: number, w: number, h: number, title: string, text: string): Promise<void>;
+  spotOff(): Promise<void>;
   outro(): Promise<void>;
 }
 
@@ -100,18 +94,17 @@ export function installStage() {
   border:2.5px solid var(--brand); background:rgba(87,75,176,.12);
   animation:st-ring .6s cubic-bezier(.22,.8,.24,1) forwards; }
 @keyframes st-ring { from { transform:scale(.4); opacity:1; } to { transform:scale(3.4); opacity:0; } }
-.st-hl { position:relative; display:inline-block; padding:0 .12em; line-height:1.25; border-radius:.18em;
-  background-repeat:no-repeat; background-size:0% 100%; transition:background-size .55s cubic-bezier(.65,0,.35,1); }
-.st-hl.in { background-size:100% 100%; }
-.st-hl em { position:absolute; left:.15em; top:-1.55em; font:500 15px ${mono}; font-style:normal;
-  letter-spacing:.02em; white-space:nowrap; opacity:0; transform:translateY(6px);
-  transition:opacity .35s ease .25s, transform .35s ease .25s; }
-.st-hl.in em { opacity:1; transform:none; }
-.st-float { position:absolute; font:500 17px ${mono}; color:#8b8697; opacity:0;
-  transition:opacity .6s ease, transform 2.4s ease-out; }
-.st-float.in { opacity:1; }
-.st-num { font-family:${display}; font-weight:800; letter-spacing:-.045em; color:var(--brand);
-  font-variant-numeric:tabular-nums; }
+.st-spot { position:absolute; border-radius:22px; opacity:0;
+  box-shadow:0 0 0 3px var(--brand), 0 0 0 4000px rgba(33,30,43,.5);
+  transition:left .7s cubic-bezier(.65,0,.35,1), top .7s cubic-bezier(.65,0,.35,1),
+    width .7s cubic-bezier(.65,0,.35,1), height .7s cubic-bezier(.65,0,.35,1), opacity .45s ease; }
+.st-spot.in { opacity:1; }
+.st-note { position:absolute; display:flex; flex-direction:column; gap:6px; padding:18px 22px;
+  border-radius:18px; background:#fff; box-shadow:0 24px 60px -20px rgba(33,30,43,.55);
+  font-size:18px; line-height:1.4; color:var(--muted); opacity:0; transform:translateY(8px);
+  filter:blur(6px); transition:opacity .4s ease, transform .45s cubic-bezier(.22,.8,.24,1), filter .4s ease; }
+.st-note.in { opacity:1; transform:none; filter:none; }
+.st-note b { font-family:${display}; font-size:24px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
 .st-cta { display:inline-flex; align-items:center; gap:12px; padding:18px 30px; border-radius:999px;
   background:var(--brand); color:#fff; font-weight:700; font-size:24px;
   box-shadow:0 18px 40px -14px rgba(87,75,176,.7); }
@@ -123,6 +116,14 @@ export function installStage() {
   let pos = { x: 0, y: 0 };
   let scene: HTMLDivElement | null = null;
   let cap: HTMLDivElement | null = null;
+  let hole: HTMLDivElement | null = null;
+  let note: HTMLDivElement | null = null;
+  const px = (b: { left: number; top: number; width: number; height: number }) => ({
+    left: `${b.left}px`,
+    top: `${b.top}px`,
+    width: `${b.width}px`,
+    height: `${b.height}px`,
+  });
 
   const blobs = () =>
     [
@@ -161,9 +162,6 @@ export function installStage() {
     }
   };
 
-  const money = (cents: number) =>
-    (cents < 0 ? "−$" : "$") + Math.round(Math.abs(cents) / 100).toLocaleString("en-CA");
-
   const stage: Stage = {
     async hook() {
       const asks: [string, string, string, string, number, number][] = [
@@ -192,11 +190,11 @@ export function installStage() {
           </div></div>`,
       );
       await wait(250);
-      await reveal(scene, ".st-bubble", 95);
+      await reveal(scene, ".st-bubble", 210);
       await wait(150);
       scene.querySelector(".st-glass")!.classList.add("in");
-      await reveal(scene, ".st-word", 60);
-      await wait(600);
+      await reveal(scene, ".st-word", 110);
+      await wait(1900);
     },
 
     async brand() {
@@ -206,14 +204,14 @@ export function installStage() {
         const dx = r.left + r.width / 2 - innerWidth / 2;
         const dy = r.top + r.height / 2 - innerHeight / 2;
         b.style.transition =
-          "transform .8s cubic-bezier(.6,0,.4,1), opacity .6s ease, filter .6s ease";
+          "transform 1s cubic-bezier(.6,0,.4,1), opacity .6s ease, filter .6s ease";
         b.style.transform = `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(.9)`;
         b.style.opacity = "0";
         b.style.filter = "blur(8px)";
       });
       const glass = old.querySelector<HTMLElement>(".st-glass")!;
       glass.classList.remove("in");
-      await wait(450);
+      await wait(600);
       scene = newScene(`<div class="st-center" style="gap:26px">
         <svg width="118" height="118" viewBox="0 0 32 32" class="st-fade">
           <rect width="32" height="32" rx="8" fill="#574bb0"/>
@@ -237,10 +235,10 @@ export function installStage() {
       scene
         .querySelectorAll<SVGPathElement>(".st-line")
         .forEach((p) => (p.style.strokeDashoffset = "0"));
-      await reveal(scene, ".st-word", 60);
-      await wait(350);
+      await reveal(scene, ".st-word", 90);
+      await wait(500);
       scene.querySelectorAll(".st-fade")[1]!.classList.add("in");
-      await wait(700);
+      await wait(2000);
     },
 
     async clear(ms = 700) {
@@ -329,87 +327,51 @@ export function installStage() {
       });
     },
 
-    async reads(question, marks, notes) {
+    async spot(x, y, w, h, title, text) {
       cursor.style.opacity = "0";
-      let html = question;
-      for (const m of marks) {
-        const bg = { lavender: "#e7e3fa", mint: "#dcefd4", peach: "#fbe3c4" }[m.tint];
-        const ink = { lavender: "#574bb0", mint: "#2b7a4b", peach: "#94570a" }[m.tint];
-        html = html.replace(
-          m.text,
-          () =>
-            `<span class="st-hl" style="background-image:linear-gradient(${bg},${bg})"><em style="color:${ink}">${m.label}</em>${m.text}</span>`,
-        );
+      const pad = 8;
+      const box = { left: x - pad, top: y - pad, width: w + pad * 2, height: h + pad * 2 };
+      const fresh = !hole;
+      if (!hole) {
+        hole = document.createElement("div");
+        hole.className = "st-spot";
+        Object.assign(hole.style, px(box));
+        root.insertBefore(hole, cursor);
+        void hole.offsetWidth;
       }
-      const spots = [
-        [9, 18],
-        [72, 14],
-        [6, 78],
-        [70, 82],
-        [80, 50],
-        [3, 48],
-      ];
-      scene = newScene(
-        notes
-          .map(
-            (n, i) =>
-              `<div class="st-float" style="left:${spots[i]![0]}vw;top:${spots[i]![1]}vh">${n}</div>`,
-          )
-          .join("") +
-          `<div class="st-center" style="gap:30px">
-            <p class="st-fade" style="font-size:24px;font-weight:600">Runway reads what you <span style="color:var(--brand)">mean</span>,</p>
-            <div class="st-glass st-fade" style="padding:58px 64px 46px;max-width:1040px">
-              <div class="st-h" style="font-size:50px;font-weight:700;line-height:1.95;letter-spacing:-.02em">${html}</div>
-            </div>
-            <p class="st-fade" style="font-size:24px;font-weight:600">and the engine does <span style="color:var(--brand)">every sum</span>.</p>
-          </div>`,
-        true,
-      );
-      const fades = scene.querySelectorAll(".st-fade");
-      fades[0]!.classList.add("in");
-      await wait(160);
-      fades[1]!.classList.add("in");
-      await wait(300);
-      for (const h of scene.querySelectorAll(".st-hl")) {
-        h.classList.add("in");
-        await wait(300);
+      hole.classList.add("in");
+      Object.assign(hole.style, px(box));
+      const old = note;
+      if (old) {
+        old.classList.remove("in");
+        setTimeout(() => old.remove(), 400);
       }
-      scene.querySelectorAll<HTMLElement>(".st-float").forEach((f, i) => {
-        f.classList.add("in");
-        f.style.transform = `translate(${i % 2 ? -14 : 14}px, ${i % 3 ? 10 : -10}px)`;
-      });
-      await wait(200);
-      fades[2]!.classList.add("in");
-      await wait(900);
+      note = document.createElement("div");
+      note.className = "st-note";
+      note.innerHTML = `<b>${title}</b><span>${text}</span>`;
+      root.insertBefore(note, cursor);
+      // Below the box if there's room, otherwise above it; kept on screen.
+      const nw = Math.min(420, innerWidth - 32);
+      const below = box.top + box.height + 150 < innerHeight;
+      note.style.width = `${nw}px`;
+      note.style.left = `${Math.max(16, Math.min(box.left, innerWidth - nw - 16))}px`;
+      if (below) note.style.top = `${box.top + box.height + 14}px`;
+      else note.style.bottom = `${innerHeight - box.top + 14}px`;
+      await wait(fresh ? 200 : 450);
+      note.classList.add("in");
+      await wait(450);
     },
 
-    async count(lead, strong, cents, note) {
-      cursor.style.opacity = "0";
-      scene = newScene(
-        `<div class="st-center" style="gap:6px">
-          <p class="st-fade" style="font-size:30px;font-weight:600">${lead} <span style="color:var(--brand)">${strong}</span></p>
-          <div class="st-num st-fade" style="font-size:190px;line-height:1.05">$0</div>
-          <p class="st-mono st-fade" style="font-size:21px">${note}</p>
-        </div>`,
-        true,
-      );
-      const [a, num, c] = scene.querySelectorAll<HTMLElement>(".st-fade");
-      a!.classList.add("in");
-      await wait(120);
-      num!.classList.add("in");
-      const start = performance.now();
-      const ms = 1100;
-      await new Promise<void>((done) => {
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / ms);
-          num!.textContent = money(cents * (1 - Math.pow(1 - t, 4)));
-          if (t < 1) requestAnimationFrame(step);
-          else done();
-        };
-        requestAnimationFrame(step);
-      });
-      c!.classList.add("in");
-      await wait(900);
+    async spotOff() {
+      const h = hole,
+        n = note;
+      hole = null;
+      note = null;
+      h?.classList.remove("in");
+      n?.classList.remove("in");
+      await wait(450);
+      h?.remove();
+      n?.remove();
     },
 
     async outro() {
@@ -427,7 +389,7 @@ export function installStage() {
       const fades = scene.querySelectorAll(".st-fade");
       fades[0]!.classList.add("in");
       await wait(150);
-      await reveal(scene, ".st-word", 65);
+      await reveal(scene, ".st-word", 90);
       await wait(200);
       fades[1]!.classList.add("in");
       await wait(250);
@@ -436,7 +398,7 @@ export function installStage() {
       stage.cursorShow(innerWidth * 0.72, innerHeight * 0.95);
       await stage.cursorTo(cta.left + cta.width * 0.62, cta.top + cta.height * 0.6, 700);
       await stage.press();
-      await wait(1000);
+      await wait(1800);
     },
   };
   window.__stage = stage;
