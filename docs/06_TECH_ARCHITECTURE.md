@@ -71,7 +71,3 @@ interface StudyTerm { kind: "study"; id: string; startMonth: string; lengthMonth
 interface Plan { schemaVersion: number; profile: Profile; startingBalance: Cents;
   terms: (WorkTerm|StudyTerm)[]; refundMonth: number }
 ```
-
-## Reference
-`reference/prototype_planner.py` shows the planner, function-calling flow and number checker in Python.
-Use it for logic and flow only; rebuild properly in TypeScript.
