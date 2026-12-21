@@ -32,6 +32,7 @@ EXPORTS: dict[str, tuple[str, tuple[str, ...]]] = {
     "jobbank_wages": ("marts.jobbank_wages", ("jobbank",)),
     "rent_by_city": ("marts.rent_by_city", ("statcan_rent",)),
     "tuition_by_province_field": ("marts.tuition_by_province_field", ("statcan_tuition",)),
+    "fees_by_province": ("marts.fees_by_province", ("statcan_fees",)),
 }
 
 

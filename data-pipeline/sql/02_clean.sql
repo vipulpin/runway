@@ -43,6 +43,19 @@ left join clean.provinces p on p.name = s.geo
 where dollars_to_cents(s.value) is not null
   and coalesce(s.status, '') not in ('..', 'x', 'F');
 
+-- Additional compulsory fees, Canadian undergraduates. Whole dollars per year.
+create or replace table clean.fees as
+select
+  cast(left(ref_date, 4) as integer) as start_year,
+  ref_date as academic_year,
+  coalesce(p.code, 'CA') as province,
+  dollars_to_cents(s.value) as annual_cents
+from staging.statcan_fees s
+left join clean.provinces p on p.name = s.geo
+where s.level_of_study = 'Canadian undergraduate'
+  and dollars_to_cents(s.value) is not null
+  and coalesce(s.status, '') not in ('..', 'x', 'F');
+
 -- Rent: the province comes from the CMA code in the DGUID. 12-character DGUIDs end in the
 -- 3-digit CMA code, whose first digit is the province (5xx = Ontario, 9xx = BC, ...). The two
 -- parts of Ottawa - Gatineau use 14 characters with the province's 2-digit code before the CMA.

@@ -1,6 +1,8 @@
 """Statistics Canada tables, downloaded as the official full-table CSV.
 
 - 37-10-0003-01: undergraduate tuition by field of study and province.
+- 37-10-0046-01: additional compulsory fees (athletics, health plan, student union...) by province,
+  so the tuition estimate is the full bill, not tuition alone.
 - 46-10-0092-01: quarterly asking rents from listings by city (CMA) and unit type, including
   "Room", which is close to what a co-op student moving for a term pays.
 """
@@ -50,6 +52,20 @@ class StatCanTuition(StatCanTable):
         "ref_date": "REF_DATE",
         "geo": "GEO",
         "field_of_study": "Field of study",
+        "value": "VALUE",
+        "status": "STATUS",
+    }
+
+
+class StatCanFees(StatCanTable):
+    name = "statcan_fees"
+    pid = "37100046"
+    url = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710004601"
+    table = "staging.statcan_fees"
+    columns = {
+        "ref_date": "REF_DATE",
+        "geo": "GEO",
+        "level_of_study": "Level of study",
         "value": "VALUE",
         "status": "STATUS",
     }

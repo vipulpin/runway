@@ -15,6 +15,10 @@ create or replace table staging.statcan_tuition (
   ref_date varchar, geo varchar, field_of_study varchar, value varchar, status varchar
 );
 
+create or replace table staging.statcan_fees (
+  ref_date varchar, geo varchar, level_of_study varchar, value varchar, status varchar
+);
+
 create or replace table staging.statcan_rent (
   ref_date varchar, geo varchar, dguid varchar, unit_type varchar, estimate varchar,
   value varchar, status varchar

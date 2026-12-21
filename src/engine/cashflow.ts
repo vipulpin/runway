@@ -5,6 +5,9 @@ import type { Plan, Province, StudyTerm, Term, WorkTerm } from "./schema";
 
 export type Category =
   | "tuition"
+  | "fees"
+  | "residence"
+  | "books"
   | "rent"
   | "study-lease"
   | "living"
@@ -89,11 +92,16 @@ function previousStudyTerm(terms: readonly Term[], index: number): StudyTerm | u
 
 /** When a study term's tuition is charged: all in the first month, or spread across the term. */
 export function tuitionSchedule(term: StudyTerm): { month: YearMonth; amount: Cents }[] {
+  return termSchedule(term, term.tuition);
+}
+
+/** Tuition and compulsory fees follow the same timing (they're on the same bill). */
+function termSchedule(term: StudyTerm, total: Cents): { month: YearMonth; amount: Cents }[] {
   const months = monthRange(term.startMonth, term.lengthMonths);
   const amounts =
     term.tuitionTiming === "spread"
-      ? splitEvenly(term.tuition, months.length)
-      : months.map((_, i) => (i === 0 ? term.tuition : 0));
+      ? splitEvenly(total, months.length)
+      : months.map((_, i) => (i === 0 ? total : 0));
   return months.map((month, i) => ({ month, amount: amounts[i] ?? 0 }));
 }
 
@@ -101,11 +109,17 @@ function studyItems(term: StudyTerm, plan: Plan): Map<YearMonth, LineItem[]> {
   const schedule = tuitionSchedule(term);
   const months = schedule.map((s) => s.month);
   const tuition = schedule.map((s) => s.amount);
+  const fees = termSchedule(term, term.fees).map((s) => s.amount);
   const living = term.monthlyLiving ?? plan.defaults.monthlyLiving;
   const out = new Map<YearMonth, LineItem[]>();
   months.forEach((month, i) => {
     const items: LineItem[] = [];
     if (tuition[i]) items.push({ category: "tuition", amount: -(tuition[i] ?? 0) });
+    if (fees[i]) items.push({ category: "fees", amount: -(fees[i] ?? 0) });
+    if (i === 0 && term.residenceFee) {
+      items.push({ category: "residence", amount: -term.residenceFee });
+    }
+    if (i === 0 && term.books) items.push({ category: "books", amount: -term.books });
     items.push({ category: "rent", amount: -term.monthlyRent });
     items.push({ category: "living", amount: -living });
     if (term.partTimeIncomeMonthly) {

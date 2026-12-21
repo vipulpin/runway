@@ -1,0 +1,18 @@
+{
+  "generatedOn": "2026-12-20",
+  "sources": [{"name": "statcan_fees", "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710004601", "licence": "Statistics Canada Open Licence", "retrievedOn": "2026-12-20"}],
+  "rows": [
+    {"province": "AB", "academicYear": "2026/2027", "annualCents": 146400},
+    {"province": "BC", "academicYear": "2026/2027", "annualCents": 92300},
+    {"province": "CA", "academicYear": "2026/2027", "annualCents": 127100},
+    {"province": "MB", "academicYear": "2026/2027", "annualCents": 133900},
+    {"province": "NB", "academicYear": "2026/2027", "annualCents": 87500},
+    {"province": "NL", "academicYear": "2026/2027", "annualCents": 39000},
+    {"province": "NS", "academicYear": "2026/2027", "annualCents": 126600},
+    {"province": "ON", "academicYear": "2026/2027", "annualCents": 134900},
+    {"province": "PE", "academicYear": "2026/2027", "annualCents": 84700},
+    {"province": "QC", "academicYear": "2026/2027", "annualCents": 130800},
+    {"province": "SK", "academicYear": "2026/2027", "annualCents": 61100},
+    {"province": "YT", "academicYear": "2026/2027", "annualCents": 39400}
+  ]
+}

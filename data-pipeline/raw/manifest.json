@@ -16,6 +16,14 @@
     "sha256": "998b0fffd07af573eac093d7b7e66c2af118fb162cc73faebf4f3ce5f683e6ad"
   },
   {
+    "source": "statcan_fees",
+    "file": "statcan_fees/37100046.csv",
+    "url": "https://www150.statcan.gc.ca/n1/tbl/csv/37100046-eng.zip",
+    "retrieved_on": "2026-12-20",
+    "licence": "Statistics Canada Open Licence",
+    "sha256": "e4e847c1f66b8e04a4395d91224398c174c1f375daf270e61f866e0c54bcd31d"
+  },
+  {
     "source": "statcan_rent",
     "file": "statcan_rent/46100092.csv",
     "url": "https://www150.statcan.gc.ca/n1/tbl/csv/46100092-eng.zip",

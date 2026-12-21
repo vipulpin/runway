@@ -41,6 +41,30 @@ export interface Estimate {
 
 const TOTAL_FIELD = "Total, field of study";
 
+export interface FeeRow {
+  province: string;
+  academicYear: string;
+  annualCents: Cents;
+}
+
+/**
+ * Additional compulsory fees (athletics, health plan, student union...) for one study term:
+ * StatCan's provincial average for undergraduates, divided by 2. Falls back to Canada.
+ */
+export function estimateFeesPerTerm(rows: readonly FeeRow[], province: Province): Estimate | null {
+  for (const p of [province, "CA"]) {
+    const row = rows.find((r) => r.province === p);
+    if (row) {
+      const where = p === "CA" ? "Canada" : p;
+      return {
+        amount: roundHalfAwayFromZero(row.annualCents / 2),
+        source: `Statistics Canada average compulsory fees, ${where}, ${row.academicYear}, ÷ 2 terms`,
+      };
+    }
+  }
+  return null;
+}
+
 /**
  * Tuition for one study term: StatCan's average undergraduate tuition for the province and field,
  * divided by 2 (two study terms per academic year). Falls back to all fields, then to Canada.

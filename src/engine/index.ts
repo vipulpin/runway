@@ -21,3 +21,4 @@ export * from "./savings";
 export * from "./student-aid";
 export * from "./rules/savings";
 export * from "./rules/student-aid";
+export * from "./rules/living-costs";

@@ -41,6 +41,7 @@ from sources import jobbank, laurier, statcan, waterloo  # noqa: E402
 SOURCES: list[Source] = [
     jobbank.JobBankWages(),
     statcan.StatCanTuition(),
+    statcan.StatCanFees(),
     statcan.StatCanRent(),
     waterloo.WaterlooCoopEarnings(),
     laurier.LaurierSalaryData(),

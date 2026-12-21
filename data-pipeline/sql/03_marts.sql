@@ -26,6 +26,13 @@ from clean.tuition
 qualify start_year = max(start_year) over (partition by province, field_of_study)
 order by province, field_of_study;
 
+-- Latest academic year's additional compulsory fees by province (undergraduate).
+create or replace table marts.fees_by_province as
+select province, academic_year, annual_cents
+from clean.fees
+qualify start_year = max(start_year) over (partition by province)
+order by province;
+
 create or replace table marts.school_pay as
 select school_id, level, program, program_detail, work_term, industry, basis,
   low_cents, average_cents, high_cents, low_note, period, source_url

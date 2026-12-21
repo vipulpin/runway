@@ -1,4 +1,5 @@
-import type { RentRow, TuitionRow, WageRow } from "@/engine/estimates";
+import type { FeeRow, RentRow, TuitionRow, WageRow } from "@/engine/estimates";
+import fees from "./fees_by_province.json";
 import rent from "./rent_by_city.json";
 import tuition from "./tuition_by_province_field.json";
 import wages from "./jobbank_wages.json";
@@ -11,6 +12,12 @@ export const REFERENCE = {
   tuition: tuition.rows as TuitionRow[],
   wages: wages.rows as WageRow[],
   rent: rent.rows as RentRow[],
+  fees: fees.rows as FeeRow[],
 };
 
-export const DATA_SOURCES = [...wages.sources, ...rent.sources, ...tuition.sources];
+export const DATA_SOURCES = [
+  ...wages.sources,
+  ...rent.sources,
+  ...tuition.sources,
+  ...fees.sources,
+];

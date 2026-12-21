@@ -90,6 +90,14 @@ export const studyTermSchema = z.object({
   tuitionSource: z.enum(["typed", "statcan"]).default("typed"),
   /** "first-month": all tuition and fees due in the first month; "spread": split across the term. */
   tuitionTiming: z.enum(["first-month", "spread"]).default("first-month"),
+  /** Compulsory fees on top of tuition (athletics, health plan, student union). Paid with tuition. */
+  fees: cents.default(0),
+  /** Where the student lives this term. "residence" usually means a meal plan too. */
+  housing: z.enum(["residence", "off-campus", "home"]).optional(),
+  /** Residence and meal plan, billed once at the start of the term. */
+  residenceFee: cents.default(0),
+  /** Textbooks and supplies, bought at the start of the term. */
+  books: cents.default(0),
   monthlyRent: cents,
   monthlyLiving: cents.optional(),
   partTimeIncomeMonthly: cents.default(0),
