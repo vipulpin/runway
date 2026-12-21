@@ -101,9 +101,9 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
           {result.tax.unsupportedReason}
         </p>
       ) : null}
-      <AidNotices notices={aid} />
       <YearView years={yearSummaries(result.cashflow)} termLabels={labels} />
       <StudentAidCard plan={plan} input={input ?? plan} />
+      <AidNotices notices={aid} />
       <TermTimeline terms={plan.terms} labels={labels} onOpen={setOpen} />
       {aiEnabled ? <AskBox plan={plan} input={input ?? plan} labels={labels} /> : null}
       <AccuracyCards cards={cards} onOpen={setOpen} />
