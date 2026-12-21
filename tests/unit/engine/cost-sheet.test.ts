@@ -266,3 +266,20 @@ describe("rebuildPlan", () => {
     expect(rebuildPlan(next, null)).toBe(next);
   });
 });
+
+describe("student aid from setup", () => {
+  it("puts the same grant and loan on every study term", () => {
+    const plan = parsePlan(
+      planFromFirstRun({ ...base, aidPerTerm: { grant: 150_000, loan: 250_000 } }, data),
+    );
+    const studies = plan.terms.filter((t): t is StudyTerm => t.kind === "study");
+    expect(studies.length).toBeGreaterThan(1);
+    for (const t of studies) expect([t.aidGrant, t.aidLoan]).toEqual([150_000, 250_000]);
+    expect(plan.terms.some((t) => t.kind === "work" && "aidLoan" in t)).toBe(false);
+  });
+
+  it("leaves aid at zero when the student isn't getting any", () => {
+    const plan = parsePlan(planFromFirstRun(base, data));
+    for (const t of plan.terms) if (t.kind === "study") expect(t.aidGrant + t.aidLoan).toBe(0);
+  });
+});

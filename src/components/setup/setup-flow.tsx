@@ -20,6 +20,7 @@ import {
 } from "@/engine/first-run";
 import { formatMoney } from "@/lib/money-input";
 import { termLabel, type YearMonth } from "@/engine/months";
+import { OSAP_REPAYMENT } from "@/engine/rules/student-aid";
 import { PROVINCES, type Province } from "@/engine/schema";
 import { type TermKind, termsFromPattern } from "@/engine/sequence";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ const STEPS = [
   "Your terms",
   "Where you live",
   "Your costs",
-  "Pay and money",
+  "Pay, aid and money",
 ] as const;
 
 const HOUSING: { value: Housing; label: string; detail: string; Icon: typeof House }[] = [
@@ -128,6 +129,8 @@ export function SetupFlow() {
   const [edited, setEdited] = useState<Partial<StudyCosts>>(saved?.costs ?? {});
   const [hourly, setHourly] = useState<number | null>(saved?.hourlyPay ?? null);
   const [money, setMoney] = useState(saved?.startingBalance ?? 0);
+  const [aid, setAid] = useState<{ grant: number; loan: number } | null>(saved?.aid ?? null);
+  const aidName = province === "ON" ? "OSAP" : "student aid";
 
   const rentEstimate = school?.rentCity ? estimateRent(REFERENCE.rent, school.rentCity) : null;
   const estimates = estimateStudyCosts(
@@ -185,6 +188,7 @@ export function SetupFlow() {
       costs,
       hourlyPay: hourly,
       startingBalance: money,
+      aid,
     };
     const next = planFromFirstRun(
       {
@@ -199,6 +203,7 @@ export function SetupFlow() {
         housingByYear: housing,
         costs,
         hourlyPay: hourly ?? undefined,
+        aidPerTerm: aid ?? undefined,
       },
       REFERENCE,
     );
@@ -219,7 +224,7 @@ export function SetupFlow() {
     "When are you at school and at work?",
     "Where will you live while at school?",
     "What school costs you",
-    "Co-op pay and the money you have",
+    "Co-op pay, student aid and money",
   ];
 
   return (
@@ -337,7 +342,7 @@ export function SetupFlow() {
                       {HOUSING.map(({ value, label, detail, Icon }) => (
                         <label
                           key={value}
-                          className="flex cursor-pointer flex-col gap-1 rounded-input border border-border-strong bg-surface p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+                          className="flex cursor-pointer flex-col gap-1 rounded-input border border-border-strong bg-surface p-3 transition-colors has-[:checked]:border-brand has-[:checked]:bg-tint-lavender has-[:checked]:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
                         >
                           <input
                             type="radio"
@@ -422,6 +427,66 @@ export function SetupFlow() {
                   }
                   hint="Before tax, at 37.5 hours a week. First co-op jobs often pay less than this estimate, and pay usually rises each term. Set each work term's exact pay later."
                 />
+                <fieldset className="grid gap-3">
+                  <legend className="font-medium">
+                    Are you getting {aidName === "OSAP" ? "OSAP" : "student aid (grants or loans)"}?
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { yes: false, label: "No" },
+                      { yes: true, label: "Yes" },
+                    ].map(({ yes, label }) => (
+                      <label
+                        key={label}
+                        className="relative flex cursor-pointer items-center justify-center rounded-input border border-border-strong bg-surface p-3 font-medium transition-colors has-[:checked]:border-brand has-[:checked]:bg-tint-lavender has-[:checked]:text-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+                      >
+                        <input
+                          type="radio"
+                          className="sr-only"
+                          name="aid"
+                          checked={(aid !== null) === yes}
+                          onChange={() => setAid(yes ? (aid ?? { grant: 0, loan: 0 }) : null)}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                  {aid ? (
+                    <div className="grid gap-4 rounded-card bg-tint-lavender p-4">
+                      <p className="text-sm text-muted">
+                        Type what your {aidName} notice says for one school term. If one application
+                        covers two terms, split it: {aidName} usually pays part at the start and the
+                        rest halfway through.{" "}
+                        {province === "ON" ? (
+                          <>
+                            No notice yet?{" "}
+                            <a
+                              href={OSAP_REPAYMENT.aidEstimatorUrl}
+                              className="font-medium text-brand underline underline-offset-2"
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              OSAP&apos;s Aid Estimator (opens in a new tab)
+                            </a>{" "}
+                            gives a first number.
+                          </>
+                        ) : null}
+                      </p>
+                      <MoneyField
+                        label="Grants per school term"
+                        value={aid.grant}
+                        onChange={(grant) => setAid({ ...aid, grant })}
+                        hint="Money you don't pay back."
+                      />
+                      <MoneyField
+                        label="Loans per school term"
+                        value={aid.loan}
+                        onChange={(loan) => setAid({ ...aid, loan })}
+                        hint="Interest-free while you're in school or on co-op. You pay it back after you finish."
+                      />
+                    </div>
+                  ) : null}
+                </fieldset>
                 <MoneyField
                   label="Money you have now"
                   value={money}
@@ -431,8 +496,8 @@ export function SetupFlow() {
                 />
                 {editing ? (
                   <p className="text-sm text-muted">
-                    Updating resets pay, rent and costs on every term to these values. Job details,
-                    bonuses, scholarships, student aid and one-time items you added are kept.
+                    Updating resets pay, rent, costs and student aid on every term to these values.
+                    Job details, bonuses, scholarships and one-time items you added are kept.
                   </p>
                 ) : null}
               </>

@@ -63,6 +63,8 @@ export interface FirstRunAnswers {
   costs?: Partial<StudyCosts>;
   /** Co-op pay the student expects, cents an hour. Missing: Job Bank's low wage (an estimate). */
   hourlyPay?: number;
+  /** OSAP or other student aid for every study term, from the student's notice (cents a term). */
+  aidPerTerm?: { grant: number; loan: number };
 }
 
 export interface ReferenceData {
@@ -178,6 +180,9 @@ export function planFromFirstRun(answers: FirstRunAnswers, data: ReferenceData):
             }
           : {}),
         monthlyRent: rent,
+        ...(answers.aidPerTerm
+          ? { aidGrant: answers.aidPerTerm.grant, aidLoan: answers.aidPerTerm.loan }
+          : {}),
       };
     }
     work += 1;

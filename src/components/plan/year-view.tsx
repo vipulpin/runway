@@ -229,8 +229,7 @@ function Legend() {
 }
 
 function barColour(m: MonthRow): string {
-  const base =
-    m.kind === "study" ? "bg-study" : m.kind === "work" ? "bg-work" : "bg-border-strong";
+  const base = m.kind === "study" ? "bg-study" : m.kind === "work" ? "bg-work" : "bg-border-strong";
   return m.balance < 0 ? `${base} bar-below` : base;
 }
 

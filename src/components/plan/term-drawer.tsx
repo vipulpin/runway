@@ -319,9 +319,16 @@ function StudyFields({ term, update }: { term: StudyTerm; update: Update }) {
           onChange={(scholarships) => set({ scholarships })}
         />
         <MoneyField
-          label="Student aid"
-          value={term.studentAid}
-          onChange={(studentAid) => set({ studentAid })}
+          label="Student aid grants (OSAP or other)"
+          value={term.aidGrant + term.studentAid}
+          onChange={(aidGrant) => set({ aidGrant, studentAid: 0 })}
+          hint="Money you don't pay back. Arrives at the start of the term."
+        />
+        <MoneyField
+          label="Student loans (OSAP or other)"
+          value={term.aidLoan}
+          onChange={(aidLoan) => set({ aidLoan })}
+          hint="Arrives at the start of the term. You pay it back after school."
         />
         <SelectField
           label="When tuition is due"

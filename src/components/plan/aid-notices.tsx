@@ -23,10 +23,10 @@ export function AidNotices({ notices }: { notices: StudentAidNotice[] }) {
             <li key={n.studyTermId} className="max-w-prose">
               {n.program && n.threshold !== undefined ? (
                 <>
-                  You get student aid in {n.studyTermLabel}. {n.program} counts study-period income
-                  over {formatMoney(n.threshold)} a term. Your co-op pay from {work} is about {pay}
-                  {n.aboveThreshold ? ", which is above that amount, so" : ", and"} it may lower
-                  your {n.program} for {n.studyTermLabel}. Report it when you apply.{" "}
+                  You get {n.program} in {n.studyTermLabel}, after working in {work} (about {pay}).
+                  {n.program} looks at your income, so co-op pay can lower it. Income you earn
+                  during a study period you get {n.program} for counts once it&apos;s over{" "}
+                  {formatMoney(n.threshold)} a term. Report co-op pay when {n.program} asks.{" "}
                   {n.link ? (
                     <a href={n.link} className="underline underline-offset-2" rel="noreferrer">
                       {n.program}&apos;s rule

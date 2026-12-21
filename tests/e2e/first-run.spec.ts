@@ -54,7 +54,7 @@ async function buildPlan(page: Page) {
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Co-op pay and the money you have" }),
+    page.getByRole("heading", { name: "Co-op pay, student aid and money" }),
   ).toBeFocused();
   await page.getByLabel("Co-op pay per hour").fill("24");
   await page.getByLabel("Money you have now").fill("$3,500");

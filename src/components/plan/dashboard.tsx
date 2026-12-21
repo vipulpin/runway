@@ -17,6 +17,7 @@ import { TermDrawer } from "./term-drawer";
 import { TermTimeline } from "./term-timeline";
 import { useAiSummary } from "./use-ai-summary";
 import { usePlanView } from "./use-plan-result";
+import { StudentAidCard } from "./student-aid-card";
 import { YearView } from "./year-view";
 import { yearSummaries } from "@/engine/years";
 
@@ -102,6 +103,7 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
       ) : null}
       <AidNotices notices={aid} />
       <YearView years={yearSummaries(result.cashflow)} termLabels={labels} />
+      <StudentAidCard plan={plan} input={input ?? plan} />
       <TermTimeline terms={plan.terms} labels={labels} onOpen={setOpen} />
       {aiEnabled ? <AskBox plan={plan} input={input ?? plan} labels={labels} /> : null}
       <AccuracyCards cards={cards} onOpen={setOpen} />

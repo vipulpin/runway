@@ -28,6 +28,8 @@ export const setupSchema = z.object({
   /** Cents an hour; null = use the Job Bank estimate. */
   hourlyPay: money.nullable(),
   startingBalance: money,
+  /** OSAP or other student aid per study term; null = not getting any. */
+  aid: z.object({ grant: money, loan: money }).nullable().default(null),
 });
 
 export type Setup = z.infer<typeof setupSchema>;

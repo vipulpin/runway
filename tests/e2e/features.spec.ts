@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { quickPlan } from "./helpers";
+import { quickPlan, SETUP_STEPS } from "./helpers";
 import { AXE_TAGS, COLOR_SCHEMES } from "./pages";
 
 async function axe(page: Page) {
@@ -41,7 +41,7 @@ test("dashboard: student aid after a work term shows an OSAP notice", async ({ p
   });
   await page.reload();
   const notice = page.getByRole("region", { name: "Co-op pay and student aid" });
-  await expect(notice).toContainText("OSAP counts study-period income over $5,600 a term");
+  await expect(notice).toContainText("over $5,600 a term");
   await expect(notice).toContainText("may have changed");
   await axe(page);
 });
@@ -61,3 +61,26 @@ for (const scheme of COLOR_SCHEMES) {
     }
   });
 }
+
+test("OSAP from setup: grants, loans and the repayment timeline", async ({ page }) => {
+  await page.goto("/start");
+  for (let i = 0; i < SETUP_STEPS - 1; i++) {
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  await page.getByText("Yes", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Yes" })).toBeChecked();
+  await page.getByLabel("Grants per school term").fill("2000");
+  await page.getByLabel("Loans per school term").fill("3000");
+  await page.getByLabel("Money you have now").fill("5000");
+  await page.getByRole("button", { name: "See my plan" }).click();
+  const card = page.getByRole("region", { name: /OSAP: what you get and what you owe/ });
+  await expect(card).toBeVisible();
+  await expect(card.getByText(/Monthly payment after school/)).toBeVisible();
+  await expect(card.getByRole("list", { name: "Paying back your loans" })).toContainText(
+    "Six-month grace period",
+  );
+  const before = await card.getByText(/payments, \$[\d,]+ of it interest/).textContent();
+  await card.getByLabel("Ontario share of loans").fill("0");
+  await expect(card.getByText(/payments, \$[\d,]+ of it interest/)).not.toHaveText(before!);
+  await axe(page);
+});
