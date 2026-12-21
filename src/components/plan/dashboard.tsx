@@ -5,16 +5,34 @@ import { useMemo, useState } from "react";
 import { termLabel } from "@/engine/months";
 import { EmptyState } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
+import type { PlanFacts } from "@/engine/facts";
+import type { PlanInput } from "@/engine/schema";
+import { usePlanStore } from "@/store/plan";
 import { AccuracyCards } from "./accuracy-cards";
+import { AskBox } from "./ask-box";
 import { BalanceChart } from "./balance-chart";
 import { Hero } from "./hero";
 import { TermDrawer } from "./term-drawer";
 import { TermTimeline } from "./term-timeline";
+import { useAiSummary } from "./use-ai-summary";
 import { usePlanView } from "./use-plan-result";
 
-/** Dashboard order (docs/04): hero → chart → timeline → summary/ask (Phase 6) → improve-accuracy cards. */
-export function Dashboard() {
+function HeroWithSummary({
+  input,
+  facts,
+  aiEnabled,
+}: {
+  input: PlanInput;
+  facts: PlanFacts;
+  aiEnabled: boolean;
+}) {
+  return <Hero facts={facts} aiSummary={useAiSummary(input, facts, aiEnabled)} />;
+}
+
+/** Dashboard order (docs/04): hero (with summary) → chart → timeline → ask → improve-accuracy cards. */
+export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
   const view = usePlanView();
+  const input = usePlanStore((s) => s.plan);
   const [open, setOpenState] = useState<string | null>(null);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const [lastTerm, setLastTerm] = useState<string | null>(null);
@@ -69,7 +87,7 @@ export function Dashboard() {
   const { plan, result, cards } = view;
   return (
     <div className="flex flex-col gap-8">
-      <Hero facts={result.facts} />
+      <HeroWithSummary input={input ?? plan} facts={result.facts} aiEnabled={aiEnabled} />
       {!result.tax.supported ? (
         <p role="note" className="rounded-input border border-warning/50 bg-surface p-4 text-sm">
           {result.tax.unsupportedReason}
@@ -77,6 +95,7 @@ export function Dashboard() {
       ) : null}
       <BalanceChart months={result.cashflow.months} facts={result.facts} termLabels={labels} />
       <TermTimeline terms={plan.terms} labels={labels} onOpen={setOpen} />
+      {aiEnabled ? <AskBox plan={plan} input={input ?? plan} labels={labels} /> : null}
       <AccuracyCards cards={cards} onOpen={setOpen} />
       <p className="text-sm text-muted">
         Tax, refunds and pay are estimates. This is a planning tool, not tax or financial advice.{" "}

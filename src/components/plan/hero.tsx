@@ -2,6 +2,7 @@ import { AlertTriangle, CircleCheck, CircleX } from "lucide-react";
 import type { PlanFacts } from "@/engine/facts";
 import { heroText, summarySentence } from "@/lib/plan-text";
 import { cn } from "@/lib/utils";
+import { AiLabel } from "@/components/ui/ai-label";
 
 const TONE = {
   positive: { icon: CircleCheck, className: "text-positive", word: "Safe" },
@@ -10,7 +11,7 @@ const TONE = {
 } as const;
 
 /** The first thing on the dashboard: will my money last? (docs/04). Icon + word, never colour alone. */
-export function Hero({ facts }: { facts: PlanFacts }) {
+export function Hero({ facts, aiSummary }: { facts: PlanFacts; aiSummary?: string | null }) {
   const { headline, tone } = heroText(facts);
   const t = TONE[tone];
   const Icon = t.icon;
@@ -26,9 +27,15 @@ export function Hero({ facts }: { facts: PlanFacts }) {
       <h2 id="hero-heading" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
         {headline}
       </h2>
-      <p className="mt-2 max-w-prose text-muted" aria-live="polite">
-        {summarySentence(facts)}
-      </p>
+      {/* The app's own sentence, replaced by the AI's once it passes the number check (docs/03). */}
+      <div aria-live="polite">
+        <p className="mt-2 max-w-prose text-muted">{aiSummary ?? summarySentence(facts)}</p>
+        {aiSummary ? (
+          <p className="mt-2">
+            <AiLabel />
+          </p>
+        ) : null}
+      </div>
     </section>
   );
 }

@@ -23,7 +23,13 @@ export default function SettingsPage() {
               country, device type and page speed. No cookies, nothing that identifies you, and
               nothing from your plan.
             </li>
-            <li>No ads, and no selling or sharing of data.</li>
+            <li>
+              The plain-English summary and &ldquo;Ask your plan&rdquo; send your question and your
+              plan&apos;s numbers to Google Gemini, never names or company names. On Gemini&apos;s
+              free tier, Google may use what it receives to improve its products. Every number you
+              see is still worked out by the app, not the AI.
+            </li>
+            <li>No ads, and no selling of data.</li>
             <li>
               Clearing your browser data deletes your plan. Export a backup from the Profile page.
             </li>
