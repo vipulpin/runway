@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlanFacts } from "@/engine/facts";
-import { balanceTone, heroText, longMonth, summarySentence } from "@/lib/plan-text";
+import { balanceTone, heroText, longDate, longMonth, summarySentence } from "@/lib/plan-text";
 
 const facts = (overrides: Partial<PlanFacts> = {}): PlanFacts => ({
   startMonth: "2027-01",
@@ -22,6 +22,7 @@ const facts = (overrides: Partial<PlanFacts> = {}): PlanFacts => ({
 describe("plan text", () => {
   it("names months in full", () => {
     expect(longMonth("2028-03")).toBe("March 2028");
+    expect(longDate("2028-02-29")).toBe("February 29, 2028");
   });
 
   it("picks a tone that never relies on colour alone (the words differ too)", () => {

@@ -23,6 +23,12 @@ export function longMonth(value: YearMonth): string {
   return `${MONTHS[month - 1]} ${year}`;
 }
 
+/** "2028-04-30" -> "April 30, 2028". */
+export function longDate(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  return `${MONTHS[(month ?? 1) - 1]} ${day}, ${year}`;
+}
+
 export type Tone = "positive" | "warning" | "negative";
 
 /** Below $500 at the lowest point counts as "close to $0" (docs/04 warning colour). */

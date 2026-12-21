@@ -50,6 +50,7 @@ for (const scheme of COLOR_SCHEMES) {
   test(`tax, savings and scenarios have no axe violations with a plan (${scheme})`, async ({
     page,
   }) => {
+    test.slow(); // five setup steps, then three full pages scanned
     await page.emulateMedia({ colorScheme: scheme });
     await quickPlan(page);
     for (const path of ["/tax", "/savings", "/scenarios"]) {
