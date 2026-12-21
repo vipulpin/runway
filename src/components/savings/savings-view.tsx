@@ -38,7 +38,7 @@ export function SavingsView() {
         action={
           <Button asChild>
             <Link href={view.status === "ready" ? "/plan" : "/start"}>
-              {view.status === "ready" ? "Go to my plan" : "Build my plan — 1 minute"}
+              {view.status === "ready" ? "Go to my plan" : "Build my plan"}
             </Link>
           </Button>
         }

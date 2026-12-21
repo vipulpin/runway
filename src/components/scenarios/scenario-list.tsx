@@ -67,7 +67,7 @@ export function ScenarioList() {
         action={
           <Button asChild>
             <Link href={current ? "/plan" : "/start"}>
-              {current ? "Go to my plan" : "Build my plan — 1 minute"}
+              {current ? "Go to my plan" : "Build my plan"}
             </Link>
           </Button>
         }

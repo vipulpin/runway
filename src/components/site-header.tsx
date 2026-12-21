@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CommandPalette } from "@/components/command-palette";
 import { SiteNav } from "@/components/site-nav";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
   return (
@@ -16,7 +15,6 @@ export function SiteHeader() {
         <div className="flex min-w-0 items-center gap-2">
           <SiteNav />
           <CommandPalette />
-          <ThemeToggle />
         </div>
       </div>
     </header>

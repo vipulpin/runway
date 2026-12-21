@@ -30,7 +30,7 @@ Verify every pair meets WCAG AA and adjust. Colour is never the only signal.
 
 - Type: Geist Sans; Geist Mono with tabular figures for all money. Scale 12/14/16/20/24/32/56 (hero).
 - Spacing: 4-px grid; generous whitespace. Radius 14 px cards, 10 px inputs. Icons: Lucide.
-- Elevation: one soft shadow in light mode; borders in dark mode.
+- Elevation: one soft shadow. The app is light only (decided 2026-12-21).
 
 ## Screens
 1. **Landing:** headline ("See if your money lasts through co-op."), live sample chart that animates in,

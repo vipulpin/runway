@@ -15,7 +15,7 @@ function describeViolations(violations: Result[]): string {
 }
 
 /*
- * Every page × light and dark × desktop and mobile (projects in playwright.config.ts).
+ * Every page × OS light and dark setting (the app stays light) × desktop and mobile (projects in playwright.config.ts).
  * Any violation fails, of any impact: stricter than docs/05's "serious or critical",
  * and free while pages are simple (decided 2026-12-20).
  */
@@ -26,8 +26,8 @@ for (const scheme of COLOR_SCHEMES) {
     for (const { name, path } of PAGES) {
       test(`${name} has no axe violations`, async ({ page }) => {
         await page.goto(path);
-        // Make sure the theme really applied, so the dark run truly tests dark colours.
-        await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${scheme}\\b`));
+        // The app is light only, whatever the OS asks for.
+        await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
         await page.waitForLoadState("networkidle");
 
         const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();

@@ -1,19 +1,13 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
-import { ThemeProvider } from "next-themes";
 import { useEffect } from "react";
 import { usePlanStore } from "@/store/plan";
 import { useScenarioStore } from "@/store/scenarios";
 import { usePreferences } from "@/store/preferences";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return (
-    // "system" by default: follows the OS light/dark setting until the user picks one.
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <MotionPreference>{children}</MotionPreference>
-    </ThemeProvider>
-  );
+  return <MotionPreference>{children}</MotionPreference>;
 }
 
 function MotionPreference({ children }: { children: React.ReactNode }) {

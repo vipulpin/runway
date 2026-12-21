@@ -26,7 +26,10 @@ export function Hero({ facts, aiSummary }: { facts: PlanFacts; aiSummary?: strin
         <Icon aria-hidden="true" className="size-4" />
         {t.word}
       </p>
-      <h2 id="hero-heading" className="mt-2 font-display text-3xl font-normal leading-tight sm:text-[2.75rem]">
+      <h2
+        id="hero-heading"
+        className="mt-2 font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-[2.6rem]"
+      >
         <HeadlineWithCount headline={headline} cents={facts.lowestBalance} />
       </h2>
       {/* The app's own sentence, replaced by the AI's once it passes the number check (docs/03). */}

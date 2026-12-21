@@ -1,62 +1,40 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Dark mode follows a `.dark` class on <html>, set by next-themes (system, light or dark). */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /*
- * Design tokens (docs/04_DESIGN_SYSTEM.md), theme "Ledger & Line": warm statement paper, ink-black
- * actions, and two transit-line colours that mark study and work terms everywhere (term picker,
- * timeline, chart bands). Contrast checked 2026-12-20, WCAG 2.2 AA, both themes:
- * - Text tokens are >= 4.5:1 on bg and surface (lowest: light accent on bg, 5.18:1).
- * - `border-strong` (input outlines) is >= 3:1 on bg and surface (lowest: dark on surface, 3.11:1).
- * - `brand-ink` on `brand` is 16.6:1 light, 15.6:1 dark.
- * - `study`/`work` fills are >= 3:1 against surface (light work 3.46:1), and `study-ink`/`work-ink`
- *   (text placed on those fills) are >= 4.5:1 (lowest: light ink on work, 4.79:1).
+ * Design tokens (docs/04_DESIGN_SYSTEM.md), theme "Soft Ledger": warm white page, white cards,
+ * a soft violet for actions and school terms, marigold for work terms, and pastel tints for
+ * grouped boxes. Light only. Contrast checked 2026-12-21, WCAG 2.2 AA:
+ * - Text tokens are >= 4.5:1 on bg, surface and every tint (lowest: positive on lavender, 4.63:1).
+ * - `border-strong` (input outlines) is >= 3:1 on bg and surface (3.32:1 / 3.53:1).
+ * - White on `brand` is 6.91:1; ink on `work` is 5.00:1.
+ * - `study`/`work` fills are >= 3:1 against surface (work 3.27:1, study 6.91:1).
+ * `highlight` (cyan) is decoration only and never carries text.
  */
 :root {
-  --bg: #f2ede3;
-  --surface: #fbf8f2;
-  --ink: #1b1915;
-  --muted: #5d574c;
-  --brand: #1b1915;
-  --brand-ink: #fbf8f2;
-  --accent: #b03a24;
-  --study: #2c5aa0;
-  --study-ink: #fbf8f2;
-  --work: #b47a0c;
-  --work-ink: #1b1915;
-  --chart: #2c5aa0;
-  --positive: #2d6a3e;
-  --warning: #8f5200;
-  --negative: #b0281c;
-  --border: #ddd5c6;
-  --border-strong: #857d70;
-  --shadow-card: 0 1px 0 rgb(27 25 21 / 0.06), 0 6px 20px -8px rgb(27 25 21 / 0.12);
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --ink: #211e2b;
+  --muted: #625d6e;
+  --brand: #574bb0;
+  --brand-ink: #ffffff;
+  --accent: #574bb0;
+  --highlight: #3fbfe3;
+  --study: #574bb0;
+  --study-ink: #ffffff;
+  --work: #c97d12;
+  --work-ink: #211e2b;
+  --chart: #574bb0;
+  --positive: #2b7a4b;
+  --warning: #94570a;
+  --negative: #c0392f;
+  --border: #ebe7f0;
+  --border-strong: #8b8697;
+  --tint-lavender: #f1effb;
+  --tint-mint: #ecf5e8;
+  --tint-peach: #fdf1e1;
+  --shadow-card: 0 1px 2px rgb(33 30 43 / 0.04), 0 12px 32px -16px rgb(64 52 140 / 0.18);
   color-scheme: light;
-}
-
-.dark {
-  --bg: #14120f;
-  --surface: #1d1a16;
-  --ink: #f0eadf;
-  --muted: #a89f91;
-  --brand: #f0eadf;
-  --brand-ink: #14120f;
-  --accent: #f08a6c;
-  --study: #86a9e8;
-  --study-ink: #14120f;
-  --work: #eab54a;
-  --work-ink: #14120f;
-  --chart: #86a9e8;
-  --positive: #74c48d;
-  --warning: #e9ad4c;
-  --negative: #ff8b7b;
-  --border: #332e27;
-  --border-strong: #6f675b;
-  /* Dark mode uses borders instead of shadows. */
-  --shadow-card: none;
-  color-scheme: dark;
 }
 
 @theme inline {
@@ -72,6 +50,10 @@
   --color-work: var(--work);
   --color-work-ink: var(--work-ink);
   --color-chart: var(--chart);
+  --color-highlight: var(--highlight);
+  --color-tint-lavender: var(--tint-lavender);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-peach: var(--tint-peach);
   --color-positive: var(--positive);
   --color-warning: var(--warning);
   --color-negative: var(--negative);
@@ -80,8 +62,8 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  /* Display serif for page titles and the headline number: the "statement" in the ledger. */
-  --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
+  /* Bold, rounded geometric sans for page titles and the headline number. */
+  --font-display: var(--font-display-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale 12/14/16/20/24/32/56. Tailwind's xs/sm/base/xl/2xl already match; 3xl and hero don't. */
   --text-3xl: 2rem;
@@ -89,9 +71,28 @@
   --text-hero: 3.5rem;
   --text-hero--line-height: 1.05;
 
-  --radius-card: 6px;
-  --radius-input: 4px;
+  --radius-card: 20px;
+  --radius-input: 12px;
   --shadow-card: var(--shadow-card);
+}
+
+/* A month that ends below $0: the term colour stays, striped and outlined in red. */
+.bar-below {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    rgb(255 255 255 / 0.6) 5px 8px
+  );
+  box-shadow: inset 0 0 0 2px var(--negative);
+}
+
+/* A hand-drawn-feeling underline for one word in a headline (decoration only). */
+.underline-swoosh {
+  background-image: linear-gradient(var(--highlight), var(--highlight));
+  background-size: 100% 0.14em;
+  background-position: 0 92%;
+  background-repeat: no-repeat;
+  border-radius: 2px;
 }
 
 @layer base {
@@ -105,8 +106,8 @@
 
   h1 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   /* One visible, high-contrast focus ring for every interactive element (2 px, docs/05). */

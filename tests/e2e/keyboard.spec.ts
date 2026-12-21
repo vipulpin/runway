@@ -31,7 +31,6 @@ test("every header control is reachable by Tab, with a visible 2 px focus ring",
     "Runway",
     ...(narrow ? ["Menu"] : APP_ROUTES.filter((r) => r.inNav).map((r) => r.label)),
     "Search and commands (Ctrl+K)",
-    "Dark theme",
   ];
   for (const name of expected) {
     await page.keyboard.press("Tab");
@@ -54,29 +53,11 @@ test("the current page is marked in the nav", async ({ page }) => {
   await expect(nav.locator("[aria-current]")).toHaveCount(1);
 });
 
-test("the theme toggle works with Enter and Space and reports its state", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Dark theme" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-
-  await toggle.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-
-  await page.keyboard.press("Space");
-  await expect(page.locator("html")).toHaveClass(/\blight\b/);
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-});
-
 test("settings radio groups work with arrow keys", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/settings");
-  const theme = page.getByRole("group", { name: "Theme" });
-  await theme.getByRole("radio", { name: "Match my device" }).focus();
-  await page.keyboard.press("ArrowDown"); // → Light
-  await page.keyboard.press("ArrowDown"); // → Dark
-  await expect(theme.getByRole("radio", { name: "Dark" })).toBeChecked();
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  const motion = page.getByRole("group", { name: "Motion" });
+  await motion.getByRole("radio", { name: "Match my device" }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(motion.getByRole("radio", { name: "Reduce motion" })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
 });

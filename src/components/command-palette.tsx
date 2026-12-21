@@ -1,7 +1,6 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -24,7 +23,7 @@ interface Command {
 }
 
 /**
- * ⌘K / Ctrl+K command palette (docs/04): jump to a page or a term, save a scenario, switch theme.
+ * ⌘K / Ctrl+K command palette (docs/04): jump to a page or a term, save a scenario, reduce motion.
  * Built on the ARIA combobox + listbox pattern, so it works with a keyboard and screen readers.
  */
 export function CommandPalette() {
@@ -64,7 +63,6 @@ export function CommandPalette() {
 
 function Palette({ close }: { close: () => void }) {
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
   const plan = usePlanStore((s) => s.plan);
   const saveScenario = useScenarioStore((s) => s.save);
   const motion = usePreferences((s) => s.motion);
@@ -94,7 +92,6 @@ function Palette({ close }: { close: () => void }) {
         router.push("/plan");
       },
     }));
-    const isDark = resolvedTheme === "dark";
     const actions: Command[] = [
       ...(plan
         ? [
@@ -118,13 +115,6 @@ function Palette({ close }: { close: () => void }) {
         run: go("/start"),
       },
       {
-        id: "theme",
-        group: "Actions",
-        label: isDark ? "Switch to light theme" : "Switch to dark theme",
-        keywords: "dark light mode colour",
-        run: () => setTheme(isDark ? "light" : "dark"),
-      },
-      {
         id: "motion",
         group: "Actions",
         label: motion === "reduce" ? "Turn off Reduce motion" : "Turn on Reduce motion",
@@ -133,7 +123,7 @@ function Palette({ close }: { close: () => void }) {
       },
     ];
     return [...pages, ...terms, ...actions];
-  }, [plan, router, openTerm, resolvedTheme, setTheme, saveScenario, motion, setMotion]);
+  }, [plan, router, openTerm, saveScenario, motion, setMotion]);
 
   const q = query.trim().toLowerCase();
   const matches = q

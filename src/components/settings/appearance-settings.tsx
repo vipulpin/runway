@@ -1,10 +1,7 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { useId, useSyncExternalStore } from "react";
+import { useId } from "react";
 import { usePreferences } from "@/store/preferences";
-
-const noopSubscribe = () => () => {};
 
 interface Option<T extends string> {
   value: T;
@@ -12,24 +9,12 @@ interface Option<T extends string> {
   hint?: string;
 }
 
-const THEME_OPTIONS: Option<string>[] = [
-  { value: "system", label: "Match my device" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
-
 const MOTION_OPTIONS: Option<"system" | "reduce">[] = [
   { value: "system", label: "Match my device", hint: "Follows your operating system's setting." },
   { value: "reduce", label: "Reduce motion", hint: "Changes appear instantly, with no animation." },
 ];
 
 export function AppearanceSettings() {
-  const { theme, setTheme } = useTheme();
-  const mounted = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
   const motion = usePreferences((s) => s.motion);
   const setMotion = usePreferences((s) => s.setMotion);
 
@@ -42,13 +27,6 @@ export function AppearanceSettings() {
         Appearance
       </h2>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
-        <RadioGroup
-          legend="Theme"
-          name="theme"
-          options={THEME_OPTIONS}
-          value={mounted ? (theme ?? "system") : "system"}
-          onChange={setTheme}
-        />
         <RadioGroup
           legend="Motion"
           name="motion"

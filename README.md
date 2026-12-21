@@ -27,7 +27,7 @@ Estimates only. Not tax or financial advice.
 - **Student aid:** a warning when co-op pay may reduce Ontario (OSAP) aid in the next study term.
 - **Ask your plan:** questions like "what if rent is $900?" answered in a sentence or two, with a
   list of what changed and a button to save it as a scenario.
-- Works with a keyboard and screen reader, in light or dark, and with reduced motion
+- Works with a keyboard and screen reader, and with reduced motion
   (tested against WCAG 2.2 AA).
 
 ## How the AI is kept honest

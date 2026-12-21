@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
  * Press feedback: scale 0.98 over 120 ms (docs/04 motion table); instant under reduced motion.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-input font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-[120ms] ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-[120ms] ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-brand-ink hover:bg-brand/90",
+        primary: "bg-brand text-brand-ink shadow-[0_6px_16px_-8px_rgb(87_75_176/0.6)] hover:bg-brand/90",
         secondary: "border border-border-strong bg-surface text-ink hover:bg-bg",
         ghost: "text-ink hover:bg-ink/5",
       },
