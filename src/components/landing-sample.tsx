@@ -3,7 +3,8 @@ import { planFromFirstRun } from "@/engine/first-run";
 import { termLabel } from "@/engine/months";
 import { runPlan } from "@/engine/plan";
 import { parsePlan } from "@/engine/schema";
-import { BalanceChart } from "./plan/balance-chart";
+import { yearSummaries } from "@/engine/years";
+import { YearView } from "./plan/year-view";
 
 /**
  * A live example on the landing page, built by the real engine from typical first-run answers.
@@ -21,7 +22,7 @@ export function LandingSample() {
           startMonth: "2027-01",
           pattern: ["study", "work", "study", "work", "study", "work", "study"],
           monthlyRent: 80_000,
-          startingBalance: 400_000,
+          startingBalance: 1_200_000,
         },
         REFERENCE,
       ),
@@ -32,9 +33,8 @@ export function LandingSample() {
     };
   })();
   return (
-    <BalanceChart
-      months={result.cashflow.months}
-      facts={result.facts}
+    <YearView
+      years={yearSummaries(result.cashflow)}
       termLabels={labels}
       title="Example: a business student in Ontario"
     />

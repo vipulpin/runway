@@ -14,7 +14,7 @@ async function buildPlan(page: Page) {
   await expect(page.getByLabel("Province you study in")).toHaveValue("ON");
   // Laurier calls it Business Administration; anything typed works.
   await page.getByLabel("Program").fill("Commerce");
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
   const termsHeading = page.getByRole("heading", { name: "When are you at school and at work?" });
   await expect(termsHeading).toBeFocused();
@@ -32,7 +32,7 @@ async function buildPlan(page: Page) {
   await expect(second).toHaveAccessibleName(/: School$/);
   await page.keyboard.press("Space");
   await expect(second).toHaveAccessibleName(/: Work$/);
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
   await expect(
     page.getByRole("heading", { name: "Where will you live while at school?" }),
@@ -43,7 +43,7 @@ async function buildPlan(page: Page) {
     .getByRole("group", { name: /^Year 2/ })
     .getByRole("radio", { name: /Off campus/ })
     .check();
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
   await expect(page.getByRole("heading", { name: "What school costs you" })).toBeFocused();
   await expect(page.getByLabel("Compulsory fees", { exact: true })).toHaveValue("$674.50"); // StatCan ON fees $1,349 ÷ 2
@@ -51,7 +51,7 @@ async function buildPlan(page: Page) {
   const rent = page.getByLabel("Rent", { exact: true });
   await expect(rent).toHaveValue("$790"); // StatCan room rent for Kitchener-Cambridge-Waterloo
   await rent.fill("1.1k");
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
   await expect(
     page.getByRole("heading", { name: "Co-op pay and the money you have" }),
@@ -65,7 +65,12 @@ async function buildPlan(page: Page) {
 test("a new student gets from landing to their chart", async ({ page }) => {
   await buildPlan(page);
   await expect(page.getByRole("heading", { level: 2, name: /lowest point|dip to/ })).toBeVisible();
-  await expect(page.getByRole("figure", { name: /Balance chart/ })).toBeVisible();
+  const years = page.getByRole("tablist", { name: "Choose a year" });
+  await expect(years.getByRole("tab", { name: "All years" })).toBeVisible();
+  await years.getByRole("tab").first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(years.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("list", { name: "Balance at the end of each month" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Make it more accurate" })).toBeVisible();
   expect(await page.getByRole("button", { name: "Add it" }).count()).toBeGreaterThan(0);
   await page.screenshot({ path: "test-results/screens/dashboard.png", fullPage: true });
@@ -82,7 +87,8 @@ test("the table view shows every month", async ({ page }) => {
   await page.getByRole("button", { name: "View as table" }).click();
   const table = page.getByRole("table");
   await expect(table.getByRole("columnheader", { name: "Balance" })).toBeVisible();
-  expect(await table.getByRole("row").count()).toBeGreaterThan(30);
+  // One year at a time: up to 12 months plus the header row.
+  expect(await table.getByRole("row").count()).toBeGreaterThan(8);
 });
 
 test("editing a term's pay updates the plan, and Escape returns focus", async ({ page }) => {
@@ -126,6 +132,7 @@ for (const scheme of ["light", "dark"] as const) {
 }
 
 test("the setup steps have no axe violations", async ({ page }) => {
+  test.slow(); // one full scan per step
   await page.goto("/start");
   for (let step = 0; step < SETUP_STEPS; step++) {
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -134,7 +141,7 @@ test("the setup steps have no axe violations", async ({ page }) => {
     );
     await page.screenshot({ path: `test-results/screens/start-${step + 1}.png`, fullPage: true });
     if (step < SETUP_STEPS - 1) {
-      await page.getByRole("button", { name: "Next" }).click();
+      await page.getByRole("button", { name: "Next", exact: true }).click();
       await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
       await page.waitForTimeout(400); // let the 200 ms step fade finish before checking contrast
     }
@@ -149,7 +156,7 @@ test("editing the setup from the profile keeps term details", async ({ page }) =
   await page.getByRole("link", { name: "Edit your setup" }).click();
   await expect(page.getByLabel("Program")).toHaveValue("Commerce");
   for (let i = 0; i < SETUP_STEPS - 1; i++)
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByLabel("Co-op pay per hour")).toHaveValue("$24");
   await page.getByLabel("Money you have now").fill("$9,000");
   await page.getByRole("button", { name: "Update my plan" }).click();

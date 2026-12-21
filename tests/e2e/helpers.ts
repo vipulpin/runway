@@ -6,7 +6,7 @@ export const SETUP_STEPS = 5;
 export async function quickPlan(page: Page, money = "2500") {
   await page.goto("/start");
   for (let i = 0; i < SETUP_STEPS - 1; i++) {
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByText(`Step ${i + 2} of ${SETUP_STEPS}`)).toBeVisible();
   }
   await page.getByLabel("Money you have now").fill(money);

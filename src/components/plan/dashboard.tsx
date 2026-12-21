@@ -12,12 +12,13 @@ import { useUiStore } from "@/store/ui";
 import { AccuracyCards } from "./accuracy-cards";
 import { AidNotices } from "./aid-notices";
 import { AskBox } from "./ask-box";
-import { BalanceChart } from "./balance-chart";
 import { Hero } from "./hero";
 import { TermDrawer } from "./term-drawer";
 import { TermTimeline } from "./term-timeline";
 import { useAiSummary } from "./use-ai-summary";
 import { usePlanView } from "./use-plan-result";
+import { YearView } from "./year-view";
+import { yearSummaries } from "@/engine/years";
 
 function HeroWithSummary({
   input,
@@ -67,10 +68,10 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
     return (
       <EmptyState
         title="No plan yet"
-        description="Answer five quick questions and your chart appears. It takes about a minute."
+        description="Five short steps: school, terms, where you live, costs and pay. Then your plan appears."
         action={
           <Button asChild>
-            <Link href="/start">Build my plan</Link>
+            <Link href="/start">Set up my profile</Link>
           </Button>
         }
       />
@@ -100,7 +101,7 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
         </p>
       ) : null}
       <AidNotices notices={aid} />
-      <BalanceChart months={result.cashflow.months} facts={result.facts} termLabels={labels} />
+      <YearView years={yearSummaries(result.cashflow)} termLabels={labels} />
       <TermTimeline terms={plan.terms} labels={labels} onOpen={setOpen} />
       {aiEnabled ? <AskBox plan={plan} input={input ?? plan} labels={labels} /> : null}
       <AccuracyCards cards={cards} onOpen={setOpen} />
