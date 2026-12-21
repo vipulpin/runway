@@ -2,7 +2,7 @@
 
 import { Field, inputClass } from "./field";
 
-/** Small form inputs shared by the term drawer, offers and savings pages. */
+/** Small form inputs shared by the term drawer, profile and savings pages. */
 export function NumberField({
   label,
   value,

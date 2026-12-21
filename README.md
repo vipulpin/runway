@@ -17,7 +17,6 @@ Estimates only. Not tax or financial advice.
   anything you skip uses a labelled estimate.
 - **Tax:** each year's refund or balance owing, with the steps shown. Federal tax plus every province
   and territory except Quebec (clearly labelled until it is supported).
-- **Offers:** compare two or three work-term offers side by side, after tax and rent.
 - **Savings:** a suggested order for money left after a work term (next terms, emergency fund, TFSA,
   FHSA, RRSP).
 - **Student aid:** a warning when co-op pay may reduce Ontario (OSAP) aid in the next study term.

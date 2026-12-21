@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { compareOffers } from "@/engine/offers";
 import { runPlan } from "@/engine/plan";
 import { ruleMetaSchema } from "@/engine/rules/meta";
 import { FHSA, meta as savingsMeta, savingsYear } from "@/engine/rules/savings";
@@ -33,59 +32,6 @@ describe("savings and student-aid rules files", () => {
     expect(savingsYear(2030)).toMatchObject({ year: 2027, borrowed: true });
     expect(savingsYear(2020)).toMatchObject({ year: 2026, borrowed: true });
     expect(FHSA).toEqual({ annual: 800_000, lifetime: 4_000_000, carryForwardMax: 800_000 });
-  });
-});
-
-describe("compareOffers", () => {
-  const offers = [
-    { label: "A", pay: { type: "hourly" as const, amount: 2_500, hoursPerWeek: 40 } },
-    {
-      label: "B",
-      pay: { type: "hourly" as const, amount: 3_000, hoursPerWeek: 40 },
-      monthlyRent: 160_000,
-    },
-  ];
-
-  it("offer A with the plan's own pay matches the plan exactly", () => {
-    const [a] = compareOffers(plan, "w1", offers);
-    expect(a!.endingBalance).toBe(runPlan(plan).facts.endingBalance);
-    expect(a!.months).toBe(4);
-    expect(a!.takeHome).toBe(a!.gross - a!.deductions);
-    expect(a!.termNet).toBe(a!.takeHome - a!.costs);
-    expect(a!.costs).toBe(4 * (120_000 + 50_000));
-  });
-
-  it("more pay means more gross and tax; more rent means more costs", () => {
-    const [a, b] = compareOffers(plan, "Summer 2027", offers);
-    expect(b!.gross).toBeGreaterThan(a!.gross);
-    expect(b!.deductions).toBeGreaterThan(a!.deductions);
-    expect(b!.costs - a!.costs).toBe(4 * 40_000);
-    // Ending balance changes by the term difference plus the refund difference.
-    expect(b!.endingBalance - a!.endingBalance).toBe(
-      b!.termNet - a!.termNet + (b!.refunds - a!.refunds),
-    );
-  });
-
-  it("handles an 8-month offer, a salary, a bonus and relocation", () => {
-    const [r] = compareOffers(plan, "w1", [
-      {
-        label: "Long",
-        pay: { type: "salary", amount: 6_000_000 },
-        lengthMonths: 8,
-        signingBonus: 100_000,
-        relocation: 50_000,
-      },
-    ]);
-    expect(r!.months).toBe(8);
-    expect(r!.plan.terms[2]?.startMonth).toBe("2028-01");
-    const [plain] = compareOffers(plan, "w1", [
-      { label: "Long", pay: { type: "salary", amount: 6_000_000 }, lengthMonths: 8 },
-    ]);
-    expect(r!.gross - plain!.gross).toBe(150_000);
-  });
-
-  it("rejects a study term", () => {
-    expect(() => compareOffers(plan, "s1", offers)).toThrow(/work term/);
   });
 });
 

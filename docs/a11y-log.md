@@ -56,5 +56,5 @@ the command palette only when it opens.
 | Check | Who | Result |
 | --- | --- | --- |
 | NVDA pass: first run, plan page (chart table, term drawer), Ask your plan, command palette | Vipul | **To do** |
-| 200% and 400% zoom on plan, offers and tax | Vipul | **To do** |
+| 200% and 400% zoom on plan, profile and tax | Vipul | **To do** |
 | Windows "Show animations" off, then the in-app Reduce motion switch: no count-up, no pulse, no card animation | Vipul | **To do** |

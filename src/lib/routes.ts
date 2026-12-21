@@ -13,7 +13,6 @@ export const APP_ROUTES: readonly AppRoute[] = [
   { path: "/", label: "Home", inNav: false },
   { path: "/start", label: "Start", inNav: false },
   { path: "/plan", label: "Plan", inNav: true },
-  { path: "/offers", label: "Offers", inNav: true },
   { path: "/tax", label: "Tax", inNav: true },
   { path: "/savings", label: "Savings", inNav: true },
   { path: "/scenarios", label: "Scenarios", inNav: true },
