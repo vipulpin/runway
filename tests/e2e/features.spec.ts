@@ -1,15 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { quickPlan } from "./helpers";
 import { AXE_TAGS, COLOR_SCHEMES } from "./pages";
-
-async function quickPlan(page: Page) {
-  await page.goto("/start");
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel("Money you have now").fill("2500");
-  await page.getByRole("button", { name: "See my plan" }).click();
-  await expect(page).toHaveURL(/\/plan$/);
-}
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();

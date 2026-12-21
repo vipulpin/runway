@@ -1,15 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { quickPlan } from "./helpers";
 import { AXE_TAGS } from "./pages";
-
-async function quickPlan(page: Page) {
-  await page.goto("/start");
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel("Money you have now").fill("2500");
-  await page.getByRole("button", { name: "See my plan" }).click();
-  await expect(page).toHaveURL(/\/plan$/);
-}
 
 test("mobile menu: opens, links work, Escape closes and returns focus", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });

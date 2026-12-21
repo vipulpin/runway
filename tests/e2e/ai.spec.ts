@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { quickPlan } from "./helpers";
 import { AXE_TAGS } from "./pages";
 
 /**
@@ -7,15 +8,6 @@ import { AXE_TAGS } from "./pages";
  * nothing calls the AI routes. To test the AI UI, start a server with any GEMINI_API_KEY and run
  * with E2E_BASE_URL pointing at it; replies are mocked here, so Gemini is never called.
  */
-async function quickPlan(page: Page) {
-  await page.goto("/start");
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel("Money you have now").fill("2500");
-  await page.getByRole("button", { name: "See my plan" }).click();
-  await expect(page).toHaveURL(/\/plan$/);
-}
-
 test("with AI off, the plan works and nothing is sent to the AI routes", async ({ page }) => {
   const aiCalls: string[] = [];
   page.on("request", (r) => {

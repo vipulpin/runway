@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { upcomingTermStarts } from "@/components/first-run/start-terms";
+import { upcomingTermStarts } from "@/components/setup/start-terms";
 
 describe("upcomingTermStarts", () => {
   it("offers the term in progress and the next ones", () => {

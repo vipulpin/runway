@@ -1,17 +1,17 @@
 "use client";
 
-import { Download, RotateCcw, Upload } from "lucide-react";
+import { Download, Pencil, RotateCcw, Upload } from "lucide-react";
 import Link from "next/link";
 import { AlertDialog } from "radix-ui";
 import { useRef, useState } from "react";
-import { PROGRAM_AREAS } from "@/data/programs";
 import { PROVINCE_NAMES } from "@/data/provinces";
-import { findSchool, SCHOOLS } from "@/data/schools";
+import { findSchool } from "@/data/schools";
 import { addMonths, yearOf } from "@/engine/months";
 import { PROVINCES, type PlanInput, type Province } from "@/engine/schema";
 import { EmptyState } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { MoneyField } from "@/components/ui/money-field";
+import { formatMoney } from "@/lib/money-input";
 import { SelectField } from "@/components/ui/select-field";
 import { exportPlanFile, importPlanFile, planFileName } from "@/lib/plan-file";
 import { usePlanStore } from "@/store/plan";
@@ -199,10 +199,10 @@ export function Profile() {
       ) : (
         <EmptyState
           title="No profile yet"
-          description="Your profile is created when you build your first plan. Or import a plan you exported before."
+          description="Your profile is your plan's setup: school, program, terms, costs and pay. Set it up in about a minute, or import a plan you exported before."
           action={
             <Button asChild>
-              <Link href="/start">Build my plan — 1 minute</Link>
+              <Link href="/start">Set up my profile</Link>
             </Button>
           }
         />
@@ -213,43 +213,14 @@ export function Profile() {
 }
 
 function ProfileCards({ plan: current }: { plan: PlanInput }) {
-  const { profile, setPlan, updatePlan } = usePlanStore();
+  const { updatePlan } = usePlanStore();
   const set = (patch: Partial<PlanInput>) => updatePlan((p) => ({ ...p, ...patch }));
-  const school = findSchool(profile.schoolId);
   const residence = current.residenceByYear ?? {};
   const carry = current.tuitionCarryForward ?? { federal: 0, provincial: 0 };
 
   return (
     <>
-      <Card id="school-heading" title="School and program">
-        <SelectField
-          label="School"
-          value={profile.schoolId ?? "not-listed"}
-          onChange={(id) => {
-            const s = findSchool(id);
-            setPlan(
-              { ...current, seasonNames: s?.seasonNames },
-              { ...profile, schoolId: s?.id, rentCity: s?.rentCity ?? profile.rentCity },
-            );
-          }}
-          options={[
-            ...SCHOOLS.map((s) => ({ value: s.id, label: s.name })),
-            { value: "not-listed", label: "My school isn't listed" },
-          ]}
-          hint={
-            school?.seasonNames
-              ? "Term names follow your school (for example Spring instead of Summer)."
-              : undefined
-          }
-        />
-        <SelectField
-          label="Program area"
-          value={profile.programAreaId ?? "other"}
-          onChange={(programAreaId) => setPlan(current, { ...profile, programAreaId })}
-          options={PROGRAM_AREAS.map((p) => ({ value: p.id, label: p.label }))}
-          hint="Used for estimates in terms you add later."
-        />
-      </Card>
+      <SetupSummary plan={current} />
 
       <Card
         id="province-heading"
@@ -281,30 +252,7 @@ function ProfileCards({ plan: current }: { plan: PlanInput }) {
         ))}
       </Card>
 
-      <Card
-        id="defaults-heading"
-        title="Money defaults"
-        lead="Used for months between terms and for any term that doesn't set its own."
-      >
-        <MoneyField
-          label="Money you have now"
-          value={current.startingBalance}
-          onChange={(startingBalance) => set({ startingBalance })}
-          allowNegative
-        />
-        <MoneyField
-          label="Rent"
-          value={current.defaults.monthlyRent}
-          onChange={(monthlyRent) => set({ defaults: { ...current.defaults, monthlyRent } })}
-          suffix="/ month"
-        />
-        <MoneyField
-          label="Living costs"
-          value={current.defaults.monthlyLiving}
-          onChange={(monthlyLiving) => set({ defaults: { ...current.defaults, monthlyLiving } })}
-          suffix="/ month"
-          hint="Food, phone, transit and personal spending. Starts at $800, an estimate."
-        />
+      <Card id="refund-heading" title="Tax refund">
         <SelectField
           label="Tax refund arrives in"
           value={String(current.refundMonth ?? 5)}
@@ -350,5 +298,69 @@ function ProfileCards({ plan: current }: { plan: PlanInput }) {
         </p>
       </section>
     </>
+  );
+}
+
+const HOUSING_NAME = {
+  residence: "Residence",
+  "off-campus": "Off campus",
+  home: "At home",
+} as const;
+
+/** What the setup flow saved, with a way back into it. */
+function SetupSummary({ plan }: { plan: PlanInput }) {
+  const { profile } = usePlanStore();
+  const school = findSchool(profile.schoolId);
+  const setup = profile.setup;
+  const study = plan.terms.filter((t) => t.kind === "study").length;
+  const work = plan.terms.length - study;
+  const rows: [string, string][] = [
+    ["School", school?.name ?? "Not listed"],
+    ["Program", profile.program ?? "Not set"],
+    ["Terms", `${study} school, ${work} work`],
+  ];
+  if (setup) {
+    rows.push([
+      "Where you live",
+      setup.housingByYear.map((h, i) => `Year ${i + 1}: ${HOUSING_NAME[h]}`).join(" · "),
+    ]);
+    rows.push([
+      "Co-op pay",
+      setup.hourlyPay === null
+        ? "Estimate from Job Bank"
+        : `${formatMoney(setup.hourlyPay)} an hour`,
+    ]);
+  }
+  rows.push(["Money at the start", formatMoney(plan.startingBalance)]);
+  return (
+    <section
+      aria-labelledby="setup-heading"
+      className="rounded-card border border-border bg-surface p-6 shadow-card"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 id="setup-heading" className="text-xl font-semibold">
+          Your setup
+        </h2>
+        <Button asChild variant="secondary" size="sm">
+          <Link href="/start">
+            <Pencil aria-hidden="true" /> {setup ? "Edit your setup" : "Redo your setup"}
+          </Link>
+        </Button>
+      </div>
+      <dl className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {!setup ? (
+        <p className="mt-4 text-sm text-muted">
+          This plan was made before costs were added to the setup. Redo it to add residence, fees
+          and books. Job details, bonuses and one-time items you added are kept.
+        </p>
+      ) : null}
+    </section>
   );
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type PlanInput, planSchema } from "@/engine/schema";
+import { type PlanInput, planSchema, PROVINCES } from "@/engine/schema";
 
 /**
  * The saved plan (browser storage only; docs/01 privacy). Kept separate from the store so the
@@ -8,10 +8,37 @@ import { type PlanInput, planSchema } from "@/engine/schema";
  */
 export const PLAN_STATE_VERSION = 1;
 
+const money = z.int().min(-1_000_000_000).max(1_000_000_000);
+
+/** The answers from the setup flow, so it can reopen prefilled from the Profile page. */
+export const setupSchema = z.object({
+  province: z.enum(PROVINCES),
+  startMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  pattern: z.array(z.enum(["study", "work"])).min(1).max(16),
+  housingByYear: z.array(z.enum(["residence", "off-campus", "home"])).max(8),
+  costs: z.object({
+    tuitionPerTerm: money,
+    feesPerTerm: money,
+    booksPerTerm: money,
+    residencePerTerm: money,
+    rentMonthly: money,
+    groceriesMonthly: money,
+    everydayMonthly: money,
+  }),
+  /** Cents an hour; null = use the Job Bank estimate. */
+  hourlyPay: money.nullable(),
+  startingBalance: money,
+});
+
+export type Setup = z.infer<typeof setupSchema>;
+
 export const profileSchema = z.object({
   schoolId: z.string().max(64).optional(),
   programAreaId: z.string().max(64).optional(),
+  /** The program name as the student typed it, e.g. "Commerce". */
+  program: z.string().max(120).optional(),
   rentCity: z.string().max(120).optional(),
+  setup: setupSchema.optional(),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
