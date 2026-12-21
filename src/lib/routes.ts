@@ -19,4 +19,5 @@ export const APP_ROUTES: readonly AppRoute[] = [
   { path: "/scenarios", label: "Scenarios", inNav: true },
   { path: "/profile", label: "Profile", inNav: true },
   { path: "/settings", label: "Settings", inNav: true },
+  { path: "/privacy", label: "Privacy", inNav: false },
 ];

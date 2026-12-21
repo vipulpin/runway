@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
 
@@ -34,6 +35,11 @@ export default function SettingsPage() {
               Clearing your browser data deletes your plan. Export a backup from the Profile page.
             </li>
           </ul>
+          <p className="mt-4">
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">
+              Read the full privacy page
+            </Link>
+          </p>
         </section>
       </div>
     </PageShell>
