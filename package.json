@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "demo": "playwright test -c demo/playwright.config.ts",
     "test:py": "python -m pytest data-pipeline",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
