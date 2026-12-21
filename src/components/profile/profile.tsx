@@ -15,6 +15,7 @@ import { MoneyField } from "@/components/ui/money-field";
 import { SelectField } from "@/components/ui/select-field";
 import { exportPlanFile, importPlanFile, planFileName } from "@/lib/plan-file";
 import { usePlanStore } from "@/store/plan";
+import { useScenarioStore } from "@/store/scenarios";
 
 const MONTH_NAMES = [
   "January",
@@ -69,6 +70,7 @@ function planYears(plan: PlanInput): number[] {
 
 function DataCard() {
   const { plan, profile, setPlan, reset } = usePlanStore();
+  const clearScenarios = useScenarioStore((s) => s.clear);
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
@@ -142,8 +144,8 @@ function DataCard() {
                   Delete your plan?
                 </AlertDialog.Title>
                 <AlertDialog.Description className="mt-2 text-muted">
-                  This removes your plan and profile from this browser. Export first if you might
-                  want it back.
+                  This removes your plan, profile and saved scenarios from this browser. Export
+                  first if you might want your plan back.
                 </AlertDialog.Description>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialog.Cancel asChild>
@@ -154,6 +156,7 @@ function DataCard() {
                       className="bg-negative text-surface hover:bg-negative/90"
                       onClick={() => {
                         reset();
+                        clearScenarios();
                         setMessage({
                           tone: "ok",
                           text: "Your plan was deleted from this browser.",
