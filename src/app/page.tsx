@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LandingSample } from "@/components/landing-sample";
 import { Button } from "@/components/ui/button";
 
 export default function LandingPage() {
@@ -14,6 +15,9 @@ export default function LandingPage() {
         <Link href="/start">Build my plan — 1 minute</Link>
       </Button>
       <p className="mt-4 text-sm text-muted">Free. Your plan stays in your browser.</p>
+      <div className="mt-14 w-full">
+        <LandingSample />
+      </div>
     </div>
   );
 }

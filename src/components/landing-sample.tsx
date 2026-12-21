@@ -1,0 +1,41 @@
+"use client";
+
+import { useMemo } from "react";
+import { REFERENCE } from "@/data/reference";
+import { planFromFirstRun } from "@/engine/first-run";
+import { termLabel } from "@/engine/months";
+import { runPlan } from "@/engine/plan";
+import { parsePlan } from "@/engine/schema";
+import { BalanceChart } from "./plan/balance-chart";
+
+/** A live example on the landing page, built by the real engine from typical first-run answers. */
+export function LandingSample() {
+  const { result, labels } = useMemo(() => {
+    const plan = parsePlan(
+      planFromFirstRun(
+        {
+          province: "ON",
+          fieldOfStudy: "Business, management and public administration",
+          roleCategory: "business-analysis",
+          startMonth: "2027-01",
+          pattern: ["study", "work", "study", "work", "study", "work", "study"],
+          monthlyRent: 80_000,
+          startingBalance: 400_000,
+        },
+        REFERENCE,
+      ),
+    );
+    return {
+      result: runPlan(plan),
+      labels: Object.fromEntries(plan.terms.map((t) => [t.id, termLabel(t.startMonth)])),
+    };
+  }, []);
+  return (
+    <BalanceChart
+      months={result.cashflow.months}
+      facts={result.facts}
+      termLabels={labels}
+      title="Example: a business student in Ontario"
+    />
+  );
+}
