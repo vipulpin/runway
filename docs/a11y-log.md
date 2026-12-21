@@ -31,4 +31,30 @@ brand colour would be only 2.63:1, so it is never used.
 | Windows "Show animations" off → app has no motion | Vipul | **To do** |
 
 ### Known gaps to revisit
-- On phones, the nav wraps onto two rows. A proper collapsible menu comes in Phase 4 or 8.
+- ~~On phones, the nav wraps onto two rows.~~ Fixed in Phase 8 with a Menu button.
+
+## Phases 8–10: polish and launch (2026-12-20)
+
+### Automated (all passing)
+| Check | Coverage | Result |
+| --- | --- | --- |
+| axe-core, same tags and rules as Phase 0 | Every page in `src/lib/routes.ts` (now including `/privacy`) × light + dark × desktop + mobile | 0 violations |
+| Mobile menu (`navigation.spec.ts`) | Opens with a button that reports `aria-expanded`; links work; Escape closes it and returns focus | Pass |
+| Command palette (`navigation.spec.ts`) | Ctrl+K opens it; arrow keys and Enter pick a result; Escape closes; empty results are announced | Pass |
+| Count-up hero number (`navigation.spec.ts`) | Screen readers get the final value at once; with reduced motion the visible number is instant | Pass |
+| Lighthouse 12.8, local production build | `/`, `/start`, `/plan`, `/tax`, `/offers`, `/privacy` | Accessibility 100 on all, mobile and desktop. Best practices 100. SEO 100 |
+
+### Lighthouse performance
+Desktop preset: 100 on `/`, 99 on `/plan`. The mobile preset (simulated slow 4G and a 4× slower CPU,
+run on a laptop) scores 71 on `/` and 81–94 on the other pages. Observed first and largest paint on
+`/` are both 270 ms; the simulated score is held back by about 750 ms of script work, mostly React
+hydrating the example chart. Real-device numbers will come from Vercel Speed Insights after launch.
+Ideas if they're low: load the home page's example chart only when it scrolls into view, and load
+the command palette only when it opens.
+
+### Manual checks
+| Check | Who | Result |
+| --- | --- | --- |
+| NVDA pass: first run, plan page (chart table, term drawer), Ask your plan, command palette | Vipul | **To do** |
+| 200% and 400% zoom on plan, offers and tax | Vipul | **To do** |
+| Windows "Show animations" off, then the in-app Reduce motion switch: no count-up, no pulse, no card animation | Vipul | **To do** |
