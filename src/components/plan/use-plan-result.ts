@@ -4,13 +4,20 @@ import { useMemo } from "react";
 import { type AccuracyCard, accuracyCards } from "@/engine/accuracy";
 import { type PlanResult, runPlan } from "@/engine/plan";
 import { type Plan, planSchema } from "@/engine/schema";
+import { type StudentAidNotice, studentAidNotices } from "@/engine/student-aid";
 import { usePlanStore } from "@/store/plan";
 
 export type PlanView =
   | { status: "loading" }
   | { status: "empty" }
   | { status: "error"; message: string }
-  | { status: "ready"; plan: Plan; result: PlanResult; cards: AccuracyCard[] };
+  | {
+      status: "ready";
+      plan: Plan;
+      result: PlanResult;
+      cards: AccuracyCard[];
+      aid: StudentAidNotice[];
+    };
 
 /** The saved plan, validated and run through the engine. Re-runs only when the plan changes. */
 export function usePlanView(): PlanView {
@@ -26,7 +33,13 @@ export function usePlanView(): PlanView {
     }
     try {
       const result = runPlan(parsed.data);
-      return { status: "ready", plan: parsed.data, result, cards: accuracyCards(parsed.data) };
+      return {
+        status: "ready",
+        plan: parsed.data,
+        result,
+        cards: accuracyCards(parsed.data),
+        aid: studentAidNotices(parsed.data),
+      };
     } catch (err) {
       return {
         status: "error",

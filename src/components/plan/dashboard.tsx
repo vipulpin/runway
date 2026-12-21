@@ -9,6 +9,7 @@ import type { PlanFacts } from "@/engine/facts";
 import type { PlanInput } from "@/engine/schema";
 import { usePlanStore } from "@/store/plan";
 import { AccuracyCards } from "./accuracy-cards";
+import { AidNotices } from "./aid-notices";
 import { AskBox } from "./ask-box";
 import { BalanceChart } from "./balance-chart";
 import { Hero } from "./hero";
@@ -84,7 +85,7 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
     );
   }
 
-  const { plan, result, cards } = view;
+  const { plan, result, cards, aid } = view;
   return (
     <div className="flex flex-col gap-8">
       <HeroWithSummary input={input ?? plan} facts={result.facts} aiEnabled={aiEnabled} />
@@ -93,6 +94,7 @@ export function Dashboard({ aiEnabled = false }: { aiEnabled?: boolean }) {
           {result.tax.unsupportedReason}
         </p>
       ) : null}
+      <AidNotices notices={aid} />
       <BalanceChart months={result.cashflow.months} facts={result.facts} termLabels={labels} />
       <TermTimeline terms={plan.terms} labels={labels} onOpen={setOpen} />
       {aiEnabled ? <AskBox plan={plan} input={input ?? plan} labels={labels} /> : null}

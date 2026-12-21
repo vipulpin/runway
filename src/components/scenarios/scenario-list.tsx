@@ -153,7 +153,7 @@ function UseScenario({ name, onConfirm }: { name: string; onConfirm: () => void 
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>
-        <Button variant="secondary" aria-label={`Use ${name} as my plan`}>
+        <Button variant="secondary" aria-label={`Use as my plan: ${name}`}>
           Use as my plan
         </Button>
       </AlertDialog.Trigger>
