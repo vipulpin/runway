@@ -29,6 +29,11 @@ function shouldTryNextModel(error: unknown): boolean {
   return false;
 }
 
+/** Google's 400 for a thinking setting the model doesn't support. */
+function isThinkingRejected(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 400 && /thinking/i.test(error.message);
+}
+
 /** What went wrong, for the server log only. No plan data or question text is logged. */
 function describe(error: unknown): string {
   if (error instanceof ApiError) return `${error.status} ${error.message.slice(0, 200)}`;
@@ -46,7 +51,11 @@ export function geminiLlm(): Llm {
       // Once a model has answered, the chat stays on it (tool turns carry its thought signatures).
       let chosen: string | null = null;
 
-      const call = (model: string) =>
+      // Short answers from given facts don't need long thinking, and it keeps replies fast. Not
+      // every model accepts every level (gemini-3.8-flash rejects MINIMAL), so a model that
+      // refuses the setting is asked again without it.
+      const noThinking = new Set<string>();
+      const request = (model: string) =>
         withTimeout(
           ai.models.generateContent({
             model,
@@ -54,13 +63,24 @@ export function geminiLlm(): Llm {
             config: {
               systemInstruction: system,
               temperature: 0.2,
-              maxOutputTokens: 800,
-              // Short answers from given facts don't need long thinking, and it keeps replies fast.
-              thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+              maxOutputTokens: 1_000,
+              ...(noThinking.has(model)
+                ? {}
+                : { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }),
               ...(tools.length > 0 ? { tools: [{ functionDeclarations: tools }] } : {}),
             },
           }),
         );
+      const call = async (model: string) => {
+        try {
+          return await request(model);
+        } catch (error) {
+          if (!isThinkingRejected(error) || noThinking.has(model)) throw error;
+          console.error(`[ai] ${model}: thinking setting refused, retrying without it`);
+          noThinking.add(model);
+          return request(model);
+        }
+      };
 
       return {
         async send(message: string | ToolResponse[]): Promise<LlmTurn> {
