@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useId, useMemo, useState } from "react";
 import {
   Area,
@@ -17,6 +17,7 @@ import type { MonthRow } from "@/engine/cashflow";
 import type { PlanFacts } from "@/engine/facts";
 import { monthLabel } from "@/engine/months";
 import { Button } from "@/components/ui/button";
+import { useReduceMotion } from "@/lib/use-reduce-motion";
 import { formatMoney } from "@/lib/money-input";
 import { longMonth, summarySentence } from "@/lib/plan-text";
 import { BalanceTable } from "./balance-table";
@@ -39,7 +40,7 @@ export function BalanceChart({
   title = "Your balance, month by month",
 }: Props) {
   const [asTable, setAsTable] = useState(false);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const regionId = useId();
   const gradientId = useId().replace(/:/g, "");
   // Memoised: a new array on every render would restart Recharts' line-drawing animation.
@@ -143,6 +144,17 @@ export function BalanceChart({
                   r={5}
                   fill={facts.lowestBalance < 0 ? "var(--color-negative)" : "var(--color-warning)"}
                   stroke="var(--color-surface)"
+                  shape={(props: { cx?: unknown; cy?: unknown }) => (
+                    <LowestMarker
+                      key={facts.lowestBalanceMonth}
+                      cx={Number(props.cx)}
+                      cy={Number(props.cy)}
+                      fill={
+                        facts.lowestBalance < 0 ? "var(--color-negative)" : "var(--color-warning)"
+                      }
+                      reduce={reduce}
+                    />
+                  )}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -150,5 +162,34 @@ export function BalanceChart({
         )}
       </div>
     </section>
+  );
+}
+
+/** The lowest-month dot. It pulses once when the lowest month moves (docs/04), never on a loop. */
+function LowestMarker({
+  cx = 0,
+  cy = 0,
+  fill,
+  reduce,
+}: {
+  cx?: number;
+  cy?: number;
+  fill: string;
+  reduce: boolean;
+}) {
+  return (
+    <g>
+      {reduce ? null : (
+        <motion.circle
+          cx={cx}
+          cy={cy}
+          fill={fill}
+          initial={{ r: 5, opacity: 0.5 }}
+          animate={{ r: 14, opacity: 0 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+        />
+      )}
+      <circle cx={cx} cy={cy} r={5} fill={fill} stroke="var(--color-surface)" strokeWidth={2} />
+    </g>
   );
 }
