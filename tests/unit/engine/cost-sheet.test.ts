@@ -8,7 +8,9 @@ import {
 import {
   estimateStudyCosts,
   planFromFirstRun,
+  rebuildPlan,
   schoolYearIndex,
+  studyTermCost,
   type FirstRunAnswers,
 } from "@/engine/first-run";
 import { runPlan } from "@/engine/plan";
@@ -180,5 +182,87 @@ describe("planFromFirstRun with a cost sheet", () => {
     expect(withSheet.tax.years.map((y) => y.tuition.paid)).toEqual(
       without.tax.years.map((y) => y.tuition.paid),
     );
+  });
+});
+
+describe("studyTermCost", () => {
+  const costs = estimateStudyCosts(data, "ON", "Engineering", {
+    amount: 80_000,
+    source: "x",
+  }).costs;
+  it("residence: tuition, fees, books, residence and everyday spending", () => {
+    expect(studyTermCost(costs, "residence")).toBe(
+      678_000 + 67_450 + BOOKS_PER_TERM + RESIDENCE_WITH_MEAL_PLAN_PER_TERM + 4 * EVERYDAY_MONTHLY,
+    );
+  });
+  it("off campus: rent and groceries instead of residence", () => {
+    expect(studyTermCost(costs, "off-campus")).toBe(
+      678_000 + 67_450 + BOOKS_PER_TERM + 4 * (80_000 + GROCERIES_MONTHLY + EVERYDAY_MONTHLY),
+    );
+  });
+  it("at home: no housing or food", () => {
+    expect(studyTermCost(costs, "home", 8)).toBe(
+      678_000 + 67_450 + BOOKS_PER_TERM + 8 * EVERYDAY_MONTHLY,
+    );
+  });
+  it("matches the cashflow's spending for a residence term", () => {
+    const plan = parsePlan(planFromFirstRun({ ...base, housingByYear: ["residence"] }, data));
+    const spent = runPlan(plan)
+      .cashflow.months.slice(0, 4)
+      .flatMap((m) => m.items)
+      .filter((i) => i.amount < 0)
+      .reduce((s, i) => s - i.amount, 0);
+    expect(spent).toBe(studyTermCost({ ...costs, rentMonthly: 80_000 }, "residence"));
+  });
+});
+
+describe("rebuildPlan", () => {
+  const before = parsePlan(planFromFirstRun({ ...base, housingByYear: ["residence"] }, data));
+  const work = before.terms.find((t) => t.kind === "work")!;
+  const study = before.terms[0] as StudyTerm;
+  const edited = {
+    ...before,
+    oneTimeItems: [{ id: "laptop", month: "2026-10", amount: -150_000, label: "Laptop" }],
+    refundMonth: 4,
+    terms: before.terms.map((t) =>
+      t.id === work.id && t.kind === "work"
+        ? { ...t, company: "Acme", signingBonus: 200_000, city: "Toronto", province: "ON" as const }
+        : t.id === study.id && t.kind === "study"
+          ? { ...t, scholarships: 100_000 }
+          : t,
+    ),
+  };
+
+  it("keeps term details and one-time items, takes costs and pay from the new setup", () => {
+    const next = planFromFirstRun(
+      { ...base, housingByYear: ["off-campus"], hourlyPay: 2_500 },
+      data,
+    );
+    const rebuilt = parsePlan(rebuildPlan(next, edited));
+    const w = rebuilt.terms.find((t) => t.id === work.id);
+    expect(w?.kind === "work" && w).toMatchObject({
+      company: "Acme",
+      signingBonus: 200_000,
+      city: "Toronto",
+      pay: { amount: 2_500 },
+    });
+    const s = rebuilt.terms[0] as StudyTerm;
+    expect(s).toMatchObject({ scholarships: 100_000, housing: "off-campus", residenceFee: 0 });
+    expect(rebuilt.oneTimeItems).toHaveLength(1);
+    expect(rebuilt.refundMonth).toBe(4);
+  });
+
+  it("drops details of a term that became a different kind", () => {
+    const flipped = planFromFirstRun(
+      { ...base, pattern: ["study", "study", "study", "study", "work", "study"] },
+      data,
+    );
+    const rebuilt = parsePlan(rebuildPlan(flipped, edited));
+    expect(rebuilt.terms.some((t) => t.kind === "work" && t.company === "Acme")).toBe(false);
+  });
+
+  it("with no previous plan returns the new one unchanged", () => {
+    const next = planFromFirstRun(base, data);
+    expect(rebuildPlan(next, null)).toBe(next);
   });
 });

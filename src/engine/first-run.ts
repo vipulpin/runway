@@ -208,3 +208,68 @@ export function planFromFirstRun(answers: FirstRunAnswers, data: ReferenceData):
     terms,
   };
 }
+
+/**
+ * What one study term costs with these costs and this housing, for the cost sheet's running
+ * total: tuition, fees, books, plus residence, or rent and food, plus everyday spending.
+ */
+export function studyTermCost(costs: StudyCosts, housing: Housing, lengthMonths = 4): number {
+  const once = costs.tuitionPerTerm + costs.feesPerTerm + costs.booksPerTerm;
+  if (housing === "residence") {
+    return once + costs.residencePerTerm + costs.everydayMonthly * lengthMonths;
+  }
+  if (housing === "home") return once + costs.everydayMonthly * lengthMonths;
+  return once + (costs.rentMonthly + costs.groceriesMonthly + costs.everydayMonthly) * lengthMonths;
+}
+
+/**
+ * Rebuild a plan after the student edits their setup, keeping what they added term by term in
+ * the plan (job details, bonuses, scholarships, aid) and plan-wide extras (one-time items, tax
+ * settings). Terms are matched by kind and start month (ids are just positions); pay, rent and
+ * costs come from the new setup.
+ */
+export function rebuildPlan(next: PlanInput, previous: PlanInput | null): PlanInput {
+  if (!previous) return next;
+  const key = (t: { kind: string; startMonth: string }) => `${t.kind}:${t.startMonth}`;
+  const old = new Map(previous.terms.map((t) => [key(t), t]));
+  const terms = next.terms.map((term) => {
+    const was = old.get(key(term));
+    if (!was || was.kind !== term.kind) return term;
+    if (term.kind === "work" && was.kind === "work") {
+      return {
+        ...term,
+        roleTitle: was.roleTitle,
+        company: was.company,
+        workMode: was.workMode,
+        signingBonus: was.signingBonus,
+        relocation: was.relocation,
+        housingStipendMonthly: was.housingStipendMonthly,
+        status: was.status,
+        movingCost: was.movingCost,
+        keepStudyLease: was.keepStudyLease,
+        studyLeaseRent: was.studyLeaseRent,
+        // A city or province picked in the term drawer beats the setup default.
+        city: was.city ?? term.city,
+        province: was.province,
+      };
+    }
+    if (term.kind === "study" && was.kind === "study") {
+      return {
+        ...term,
+        scholarships: was.scholarships,
+        studentAid: was.studentAid,
+        partTimeIncomeMonthly: was.partTimeIncomeMonthly,
+        tuitionTiming: was.tuitionTiming,
+      };
+    }
+    return term;
+  });
+  return {
+    ...next,
+    terms,
+    oneTimeItems: previous.oneTimeItems,
+    residenceByYear: previous.residenceByYear,
+    tuitionCarryForward: previous.tuitionCarryForward,
+    refundMonth: previous.refundMonth,
+  };
+}
