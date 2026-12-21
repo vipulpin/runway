@@ -4,7 +4,7 @@
 in Canada. Answer five short steps and it plans every school year month by month: tuition, rent,
 food, co-op pay after tax, OSAP grants and loans, tax refunds, and what you'll owe after school.
 
-<a href="docs/demo.mp4"><img src="docs/images/demo-poster.jpg" alt="Watch the 1-minute demo: building a plan in five steps, then the year-by-year results" width="100%"></a>
+https://github.com/user-attachments/assets/7da506dc-f470-4d19-bfc7-eee4e510cbbd
 
 **Try it:** [coopspender.vercel.app](https://coopspender.vercel.app) · Estimates only. Not tax or
 financial advice.
