@@ -14,7 +14,10 @@ const money = z.int().min(-1_000_000_000).max(1_000_000_000);
 export const setupSchema = z.object({
   province: z.enum(PROVINCES),
   startMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-  pattern: z.array(z.enum(["study", "work"])).min(1).max(16),
+  pattern: z
+    .array(z.enum(["study", "work"]))
+    .min(1)
+    .max(16),
   housingByYear: z.array(z.enum(["residence", "off-campus", "home"])).max(8),
   costs: z.object({
     tuitionPerTerm: money,
@@ -27,6 +30,8 @@ export const setupSchema = z.object({
   }),
   /** Cents an hour; null = use the Job Bank estimate. */
   hourlyPay: money.nullable(),
+  /** Hours a week at co-op jobs. */
+  hoursPerWeek: z.number().min(1).max(80).default(37.5),
   startingBalance: money,
   /** OSAP or other student aid per study term; null = not getting any. */
   aid: z.object({ grant: money, loan: money }).nullable().default(null),

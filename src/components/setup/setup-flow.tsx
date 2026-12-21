@@ -10,7 +10,9 @@ import { REFERENCE } from "@/data/reference";
 import { findSchool, SCHOOLS } from "@/data/schools";
 import { estimateHourlyPay, estimateRent, estimateTuitionPerTerm } from "@/engine/estimates";
 import {
+  DEFAULT_HOURS_PER_WEEK,
   estimateStudyCosts,
+  type FirstRunAnswers,
   type Housing,
   planFromFirstRun,
   rebuildPlan,
@@ -20,8 +22,10 @@ import {
 } from "@/engine/first-run";
 import { formatMoney } from "@/lib/money-input";
 import { termLabel, type YearMonth } from "@/engine/months";
+import { runPlan } from "@/engine/plan";
 import { OSAP_REPAYMENT } from "@/engine/rules/student-aid";
-import { PROVINCES, type Province } from "@/engine/schema";
+import { workTermMonthly } from "@/engine/take-home";
+import { parsePlan, PROVINCES, type Province } from "@/engine/schema";
 import { type TermKind, termsFromPattern } from "@/engine/sequence";
 import { Button } from "@/components/ui/button";
 import { EstimateBadge } from "@/components/ui/estimate-badge";
@@ -137,6 +141,7 @@ export function SetupFlow() {
   const [edited, setEdited] = useState<Partial<StudyCosts>>(saved?.costs ?? {});
   const [hourly, setHourly] = useState<number | null>(saved?.hourlyPay ?? null);
   const [money, setMoney] = useState(saved?.startingBalance ?? 0);
+  const [hours, setHours] = useState(saved?.hoursPerWeek ?? DEFAULT_HOURS_PER_WEEK);
   const [aid, setAid] = useState<{ grant: number; loan: number } | null>(saved?.aid ?? null);
   const aidName = province === "ON" ? "OSAP" : "student aid";
 
@@ -185,6 +190,34 @@ export function SetupFlow() {
     }))
     .filter((g) => g.options.length > 0);
 
+  const answers = (housing: Housing[]): FirstRunAnswers => ({
+    province,
+    fieldOfStudy: tuitionField,
+    roleCategory: match.roleCategory,
+    city: school?.rentCity,
+    startMonth,
+    pattern,
+    monthlyRent: costs.rentMonthly,
+    startingBalance: money,
+    housingByYear: housing,
+    costs,
+    hourlyPay: hourly ?? undefined,
+    hoursPerWeek: hours,
+    aidPerTerm: aid ?? undefined,
+  });
+
+  // The engine's take-home for the first work term, shown live on the pay step.
+  const payPreview = (() => {
+    if (step !== 4 || !pattern.includes("work")) return null;
+    try {
+      const plan = parsePlan(planFromFirstRun(answers(housingByYear), REFERENCE));
+      const first = plan.terms.find((t) => t.kind === "work");
+      return first ? (workTermMonthly(plan, runPlan(plan).tax)[first.id] ?? null) : null;
+    } catch {
+      return null;
+    }
+  })();
+
   function finish() {
     const lastYear = years.at(-1)?.index ?? 0;
     const housing = Array.from({ length: lastYear + 1 }, (_, i) => housingFor(i));
@@ -195,26 +228,11 @@ export function SetupFlow() {
       housingByYear: housing,
       costs,
       hourlyPay: hourly,
+      hoursPerWeek: hours,
       startingBalance: money,
       aid,
     };
-    const next = planFromFirstRun(
-      {
-        province,
-        fieldOfStudy: tuitionField,
-        roleCategory: match.roleCategory,
-        city: school?.rentCity,
-        startMonth,
-        pattern,
-        monthlyRent: costs.rentMonthly,
-        startingBalance: money,
-        housingByYear: housing,
-        costs,
-        hourlyPay: hourly ?? undefined,
-        aidPerTerm: aid ?? undefined,
-      },
-      REFERENCE,
-    );
+    const next = planFromFirstRun(answers(housing), REFERENCE);
     if (school?.seasonNames) next.seasonNames = school.seasonNames;
     setPlan(rebuildPlan(next, existing), {
       ...profile,
@@ -438,8 +456,22 @@ export function SetupFlow() {
                       <EstimateBadge source={payEstimate?.source ?? "Typical starting co-op pay"} />
                     ) : null
                   }
-                  hint="Before tax, at 37.5 hours a week. First co-op jobs often pay less than this estimate, and pay usually rises each term. Set each work term's exact pay later."
+                  hint="Before tax. First co-op jobs often pay less than this estimate, and pay usually rises each term. Set each work term's exact pay later."
                 />
+                <HoursField value={hours} onChange={setHours} />
+                {payPreview ? (
+                  <p className="rounded-card bg-tint-mint p-4 text-sm" aria-live="polite">
+                    That&apos;s about{" "}
+                    <span className="font-semibold tabular-nums">
+                      {formatMoney(payPreview.grossPerMonth)}
+                    </span>{" "}
+                    a month before tax, and about{" "}
+                    <span className="font-semibold tabular-nums">
+                      {formatMoney(payPreview.takeHomePerMonth)}
+                    </span>{" "}
+                    a month after income tax, CPP and EI (an estimate).
+                  </p>
+                ) : null}
                 <fieldset className="grid gap-3">
                   <legend className="font-medium">
                     Are you getting {aidName === "OSAP" ? "OSAP" : "student aid (grants or loans)"}?
@@ -538,6 +570,34 @@ export function SetupFlow() {
         </div>
       </form>
     </div>
+  );
+}
+
+/** Hours a week: most co-op jobs are full time, so 37.5 is the default. */
+function HoursField({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <Field
+      label="Hours a week"
+      hint="Most co-op jobs are full time, 35 to 40 hours a week. 37.5 is the usual."
+    >
+      {({ id, describedBy }) => (
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={1}
+          max={80}
+          step={0.5}
+          className={cn(inputClass, "w-32")}
+          value={value}
+          aria-describedby={describedBy}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            if (Number.isFinite(n) && n >= 1 && n <= 80) onChange(n);
+          }}
+        />
+      )}
+    </Field>
   );
 }
 
